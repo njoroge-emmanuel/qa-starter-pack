@@ -62,7 +62,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq trivy
       - run: make security-code
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: code-security-reports
           path: reports/
@@ -78,7 +78,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: make test-unit
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-reports
           path: reports/
@@ -94,7 +94,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: make test-backend
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-reports
           path: reports/
@@ -110,7 +110,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: make test-api
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: api-reports
           path: reports/
@@ -139,7 +139,7 @@ jobs:
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
         run: make test-web
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-reports
           path: reports/
@@ -161,7 +161,7 @@ jobs:
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
         run: make test-e2e
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-reports
           path: reports/
