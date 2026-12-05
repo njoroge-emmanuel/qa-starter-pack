@@ -46,7 +46,7 @@ check "Java 17"          "java -version 2>&1 | grep -i version"   optional "brew
 check "adb"              "adb version"                            optional "brew install --cask android-platform-tools"
 check "Android emulator" "emulator -version 2>&1 | grep -i 'emulator version'" optional "open Android Studio once"
 check "Android devices"  "emulator -list-avds | grep -c . | grep -v '^0$' | sed 's/$/ virtual devices/'" optional "Android Studio > Virtual Device Manager"
-check "Maestro"          "maestro --version"                      optional "curl -fsSL https://get.maestro.mobile.dev | bash"
+check "Maestro"          "maestro --version"                      optional "brew install mobile-dev-inc/tap/maestro"
 check "scrcpy"           "scrcpy --version"                       optional "brew install scrcpy"
 
 echo ""

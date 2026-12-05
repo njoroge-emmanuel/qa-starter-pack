@@ -1,19 +1,25 @@
 # Keeps test tools and libraries up to date automatically.
 # Dependabot opens a pull request each week; the Pipeline tests it before you merge.
+# cooldown: waits 7 days after a new version is published before proposing it, so a
+# hijacked or broken release is usually caught by others first.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       test-tools:
         patterns: ["*"]
   - package-ecosystem: gomod
     directory: /services/go-tasks
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
   - package-ecosystem: pip
     directory: /services/python-tasks
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

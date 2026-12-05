@@ -233,9 +233,9 @@ profiles (Chrome, Firefox, Safari engine, and mobile Safari and Chrome viewports
 | Command | Runs |
 | --- | --- |
 | `make test-web-smoke` | Only `@smoke` tests, in Chromium (fast) |
-| `make test-web` | Everything, in all 5 browser profiles |
+| `make test-web` | Everything except screenshots, in all 5 browser profiles |
 | `make test-a11y` | Accessibility only |
-| `make test-visual` | Screenshot comparison only |
+| `make test-visual` | Screenshot comparison, in Chromium (one browser keeps one set of approved images) |
 | `make codegen` | Opens a browser and records your clicks as test code, a quick way to start a new test |
 
 **Make it yours.** Replace the Page Objects with your app's pages. Ask developers to add `data-testid` to key
@@ -425,7 +425,7 @@ table of stage results.
 | `make report` shows only some tests | Each Playwright command replaces the last report | Run the one stage you want to inspect, then `make report` |
 | Port 8080 already in use | A sample API is still running | `make service-stop` |
 | Web tests time out | No internet, or the target site is down | Open `BASE_URL` in a browser; rerun |
-| Visual test fails on first CI run | No Linux baseline yet | Download the Nightly artifact's `-linux.png` files and commit them |
+| Visual test fails on first run | No approved screenshots yet (the first run creates them and reports a failure) | Locally: run it again, then commit the new images. In CI: download the Nightly artifact's `-linux.png` files and commit them |
 | Visual test fails after a real design change | Baseline is out of date | Check the diff in the report, then `make test-visual-update` and commit |
 | Maestro: "no devices" or wrong device | No device, or more than one, is open | Open exactly one simulator or emulator |
 | Maestro can't find an element | Placeholder ids not replaced | Use `maestro studio` to get real ids |

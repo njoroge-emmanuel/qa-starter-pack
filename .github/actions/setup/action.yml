@@ -10,15 +10,15 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-go@v5
+    - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
       with:
-        go-version-file: services/go-tasks/go.mod
+        go-version: stable # always the newest patched Go release
         cache: false # the sample service has no Go dependencies; turn on when yours has a go.sum
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       with:
         node-version: 22
         cache: npm
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
       with:
         python-version: "3.12"
         cache: pip
@@ -31,4 +31,7 @@ runs:
     - name: Install Playwright browsers
       if: inputs.browsers != ''
       shell: bash
-      run: npx playwright install --with-deps ${{ inputs.browsers }}
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      # $BROWSERS is deliberately unquoted: it holds a space-separated list of browser names
+      run: npx playwright install --with-deps $BROWSERS

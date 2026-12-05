@@ -42,6 +42,9 @@ fi
 # 3. Homebrew -------------------------------------------------------------------
 step "3/10 Homebrew (package manager)"
 if ! command -v brew >/dev/null 2>&1; then
+  # Homebrew's official installer. It has no other install method; the script is served by GitHub over HTTPS
+  # from Homebrew's own repository. Accepted risk, reviewed by hand.
+  # nosemgrep: bash.curl.security.curl-pipe-bash.curl-pipe-bash
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   grep -qxF 'eval "$(/opt/homebrew/bin/brew shellenv)"' "$SHELL_RC" 2>/dev/null || \
     echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$SHELL_RC"
@@ -73,12 +76,12 @@ export JAVA_HOME
 step "6/10 govulncheck (Go's official vulnerability checker)"
 go install golang.org/x/vuln/cmd/govulncheck@latest
 
-# 7. Maestro ------------------------------------------------------------------------------
+# 7. Maestro -------------------------------------------------------------------------------
 step "7/10 Maestro (mobile test runner)"
 if command -v maestro >/dev/null 2>&1; then
-  echo "    Already installed."
+  maestro --version
 else
-  curl -fsSL "https://get.maestro.mobile.dev" | bash
+  note "Maestro wasn't installed by the Brewfile. Run: brew tap mobile-dev-inc/tap && brew install mobile-dev-inc/tap/maestro"
 fi
 
 # 8. Project dependencies -----------------------------------------------------------------

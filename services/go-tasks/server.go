@@ -24,7 +24,8 @@ func NewServer(store *Store) http.Handler {
 
 	mux.HandleFunc("GET /openapi.yaml", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/yaml")
-		_, _ = w.Write(openAPISpec)
+		// Safe: a fixed file embedded at build time, sent as YAML (not HTML), with no user input in it.
+		_, _ = w.Write(openAPISpec) // nosemgrep: go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
 	})
 
 	mux.HandleFunc("GET /tasks", func(w http.ResponseWriter, r *http.Request) {

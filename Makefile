@@ -75,8 +75,8 @@ test-api: ## [4] API tests over HTTP (starts the sample Go API automatically)
 	@npx playwright test --project=api
 
 # ---------------------------------------------------------------- Stage 5: web tests
-test-web: ## [5] Web tests in 5 browser profiles (desktop + mobile browsers)
-	@npx playwright test --project=web-chromium --project=web-firefox --project=web-webkit --project=web-mobile-safari --project=web-mobile-chrome
+test-web: ## [5] Web tests in 5 browser profiles (screenshots run separately: make test-visual)
+	@npx playwright test --project=web-chromium --project=web-firefox --project=web-webkit --project=web-mobile-safari --project=web-mobile-chrome --grep-invert @visual
 
 test-web-smoke: ## [5] Web smoke tests in Chromium only (fast)
 	@npx playwright test --project=web-chromium --grep @smoke

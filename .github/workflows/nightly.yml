@@ -24,8 +24,6 @@ permissions:
 
 env:
   BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
-  TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
-  TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
   DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
 
 jobs:
@@ -34,18 +32,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/setup
         with:
           browsers: chromium firefox webkit
-      - run: make test-web
+      - name: All browsers
+        env:
+          TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
+        run: make test-web
       # CI keeps its own Linux screenshots (they differ slightly from Mac ones).
       # The first run creates them; download the artifact and commit the *-linux.png files once.
       - name: Visual regression
         if: always()
+        env:
+          TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
         run: npx playwright test --project=web-chromium --grep @visual --update-snapshots=missing
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: web-full-reports
           path: |
@@ -58,18 +63,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/setup
         with:
           browsers: chromium
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
       - name: k6 load test against the sample API
-        run: make test-load PROFILE=${{ inputs.load_profile || 'load' }}
+        env:
+          PROFILE: ${{ inputs.load_profile || 'load' }}
+        run: make test-load PROFILE="$PROFILE"
       - name: Lighthouse budgets
         if: always()
         run: make test-perf-web
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: performance-reports
           path: reports/
@@ -80,11 +87,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/setup
       - run: make security-app
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: zap-report
           path: reports/
@@ -96,18 +103,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: 17
-      - name: Install Maestro
+      - name: Install Maestro (from its GitHub release, no piped script)
         run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro-unzipped"
+          mv "$RUNNER_TEMP/maestro-unzipped/maestro" "$HOME/.maestro"
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Download the app
         run: curl -fsSL "${{ vars.ANDROID_APK_URL }}" -o app.apk
@@ -118,14 +127,14 @@ jobs:
             echo "MOBILE_TEST_USER=${{ secrets.MOBILE_TEST_USER }}"
             echo "MOBILE_TEST_PASSWORD=${{ secrets.MOBILE_TEST_PASSWORD }}"
           } > .env
-      - uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
           profile: pixel_6
           script: adb install app.apk && bash scripts/run-maestro.sh maestro-android
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: android-reports
           path: |
@@ -139,10 +148,12 @@ jobs:
     runs-on: macos-latest # macOS minutes cost 10x Linux minutes on private repos
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Maestro
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install Maestro (from its GitHub release, no piped script)
         run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro-unzipped"
+          mv "$RUNNER_TEMP/maestro-unzipped/maestro" "$HOME/.maestro"
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Boot a simulator and install the app
         run: |
@@ -160,7 +171,7 @@ jobs:
           } > .env
       - run: bash scripts/run-maestro.sh maestro-ios
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ios-reports
           path: |
@@ -177,13 +188,13 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - run: cp .env.example .env && make test-ai-evals
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ai-eval-report
           path: reports/

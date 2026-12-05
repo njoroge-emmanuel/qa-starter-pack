@@ -1,3 +1,3 @@
 module github.com/qa-starter-pack/go-tasks
 
-go 1.22
+go 1.24

@@ -15,6 +15,8 @@ cask "temurin@17"                # Java 17, needed by Maestro and Android tools
 cask "android-studio"            # Android emulator + SDK (free, not fully open source)
 cask "android-platform-tools"    # adb
 brew "scrcpy"                    # Mirror and control a real Android phone
+tap "mobile-dev-inc/tap"
+brew "mobile-dev-inc/tap/maestro" # Mobile test runner (iOS + Android)
 
 # ---- Containers (for ZAP and MobSF) ----
 brew "colima"                    # Open-source container runtime for Mac
@@ -28,7 +30,7 @@ brew "gitleaks"                  # Finds secrets committed to Git
 brew "semgrep"                   # Finds risky code patterns (static analysis)
 brew "trivy"                     # Finds vulnerable dependencies and misconfigurations
 cask "zap"                       # OWASP ZAP desktop app, for manual security testing
-brew "mitmproxy"                 # Inspect and change network traffic
+cask "mitmproxy"                 # Inspect and change network traffic
 
 # ---- API and reports ----
 cask "bruno"                     # API client; collections are plain files in Git
