@@ -9,8 +9,11 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     groups:
-      test-tools:
+      # Small, safe updates arrive together in one pull request.
+      # Each MAJOR update arrives on its own, so one breaking change can't block the rest.
+      minor-and-patch:
         patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: gomod
     directory: /services/go-tasks
     schedule: { interval: weekly }
@@ -19,6 +22,10 @@ updates:
     directory: /services/python-tasks
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
