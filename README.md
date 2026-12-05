@@ -56,7 +56,7 @@ Fast tests run first, and each stage starts only if the one before it passed.
 | `performance/` | Load tests (k6) and page speed budgets (Lighthouse) |
 | `security/` | ZAP rules and the manual pen test checklist |
 | `ai/` | AI feature evals and ready-made prompts for AI coding tools |
-| `.github/` | Pipeline, nightly and setup-check workflows, Dependabot, bug form |
+| `.github/` | Pipeline, nightly, setup-check and screenshot-approval workflows, Dependabot, bug form |
 
 ## Tools and licences
 

@@ -26,7 +26,7 @@ runs:
     - name: Install project packages
       shell: bash
       run: |
-        cp -n .env.example .env
+        [ -f .env ] || cp .env.example .env
         make install
     - name: Install Playwright browsers
       if: inputs.browsers != ''

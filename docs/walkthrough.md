@@ -242,7 +242,7 @@ profiles (Chrome, Firefox, Safari engine, and mobile Safari and Chrome viewports
 elements, and change `testIdAttribute` in `playwright.config.ts` to match. Set `DEMO_MODE=false`.
 
 **Watch out for.**
-- **Visual baselines.** The first `make test-visual` creates the approved screenshots. Look at them before committing. Mac and Linux render text slightly differently, so CI keeps its own `-linux.png` baselines: download them from the first Nightly run's artifact and commit them once.
+- **Visual baselines.** Screenshots are compared with approved images. Mac and Linux draw text slightly differently, so CI keeps its own `-linux.png` images and your Mac keeps `-darwin.png` ones. To create or refresh the CI images, run *Actions → Update visual baselines → Run workflow*. It pushes them to a branch; open the pull request, check each image and merge. Locally, the first `make test-visual` creates the Mac images; check them, then commit.
 - **Accessibility.** Automated scans catch only part of accessibility problems. Also check by hand with the keyboard only, VoiceOver (Mac and iOS) and TalkBack (Android).
 - **Flaky tests.** A test that passes on retry is marked "flaky" in the report. Fix the cause (usually a missing wait for a visible state) instead of adding retries.
 
@@ -385,6 +385,7 @@ data and doesn't invent features. It's like any other test, with assertions on t
 | Install check | `setup/verify.sh` | Confirms every tool; tells you how to fix what's missing |
 | Install check in CI | `.github/workflows/setup-check.yml` | Runs the install on a clean Mac monthly and whenever setup files change, so a broken install is caught before a new teammate hits it |
 | The pipeline | `.github/workflows/pipeline.yml` | Stages 1 to 6 on every PR and merge, each stage waiting for the one before |
+| Screenshot approval | `.github/workflows/update-visual-baselines.yml` | Creates or refreshes the approved CI screenshots on a review branch |
 | Nightly | `.github/workflows/nightly.yml` | Stages 5 (all browsers + visual), 7, 8, 9 and 10 at 03:00 Nairobi time, weekdays |
 | Shared CI setup | `.github/actions/setup/action.yml` | Same Go, Node and Python versions in every job |
 | Updates | `.github/dependabot.yml` | Weekly pull requests to update tools and libraries, tested by the pipeline |
@@ -425,8 +426,8 @@ table of stage results.
 | `make report` shows only some tests | Each Playwright command replaces the last report | Run the one stage you want to inspect, then `make report` |
 | Port 8080 already in use | A sample API is still running | `make service-stop` |
 | Web tests time out | No internet, or the target site is down | Open `BASE_URL` in a browser; rerun |
-| Visual test fails on first run | No approved screenshots yet (the first run creates them and reports a failure) | Locally: run it again, then commit the new images. In CI: download the Nightly artifact's `-linux.png` files and commit them |
-| Visual test fails after a real design change | Baseline is out of date | Check the diff in the report, then `make test-visual-update` and commit |
+| Visual test fails on first run | No approved screenshots yet (the first run creates them and reports a failure) | Locally: run it again, then commit the new images. In CI: run the *Update visual baselines* workflow and merge its pull request |
+| Visual test fails after a design change | The approved screenshots are out of date | Check the difference in the report; if the change is intended, run *Update visual baselines* (CI) or `make test-visual-update` (Mac) |
 | Maestro: "no devices" or wrong device | No device, or more than one, is open | Open exactly one simulator or emulator |
 | Maestro can't find an element | Placeholder ids not replaced | Use `maestro studio` to get real ids |
 | ZAP: "No container runtime running" | Colima not started | `colima start` |

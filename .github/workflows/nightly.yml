@@ -41,8 +41,8 @@ jobs:
           TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
         run: make test-web
-      # CI keeps its own Linux screenshots (they differ slightly from Mac ones).
-      # The first run creates them; download the artifact and commit the *-linux.png files once.
+      # Compares against the approved Linux screenshots. Create or refresh them with the
+      # "Update visual baselines" workflow. Until they exist, this step creates them and passes.
       - name: Visual regression
         if: always()
         env:

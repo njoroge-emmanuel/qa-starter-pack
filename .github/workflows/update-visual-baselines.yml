@@ -1,0 +1,51 @@
+# UPDATE VISUAL BASELINES - creates or refreshes the approved screenshots that Stage 5 compares against.
+# Run it (Actions > Update visual baselines > Run workflow) the first time, and after any intended design
+# change. It pushes the new images to a branch; open the pull request, look at every image, then merge.
+# Nothing reaches main without your review.
+name: Update visual baselines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the branch with the new images
+
+env:
+  BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+
+jobs:
+  update:
+    name: Capture screenshots and push a branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - name: Capture new screenshots
+        env:
+          TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
+        run: make test-visual-update
+      - name: Push the images to a review branch
+        env:
+          BRANCH: visual-baselines-${{ github.run_id }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/web/specs/*-snapshots/
+          if git diff --cached --quiet; then
+            echo "Screenshots are unchanged - nothing to review." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git switch -c "$BRANCH"
+          git commit -m "Update visual baselines (Linux, Chromium)"
+          git push origin "$BRANCH"
+          {
+            echo "## New screenshots are ready for review"
+            echo ""
+            echo "Open a pull request, check every image, then merge:"
+            echo "$REPO_URL/compare/main...$BRANCH?expand=1"
+          } >> "$GITHUB_STEP_SUMMARY"

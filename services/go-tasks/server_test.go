@@ -86,7 +86,7 @@ func TestServerRejectsHugeBody(t *testing.T) {
 
 func TestServerSendsSecurityHeaders(t *testing.T) {
 	rec := do(t, NewServer(NewStore()), "GET", "/health", "")
-	for _, header := range []string{"X-Content-Type-Options", "X-Frame-Options", "Content-Security-Policy"} {
+	for _, header := range []string{"X-Content-Type-Options", "X-Frame-Options", "Content-Security-Policy", "Cross-Origin-Resource-Policy"} {
 		if rec.Header().Get(header) == "" {
 			t.Errorf("missing header %s", header)
 		}
