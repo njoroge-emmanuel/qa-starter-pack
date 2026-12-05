@@ -45,7 +45,7 @@ jobs:
         if: always()
         run: npx playwright test --project=web-chromium --grep @visual --update-snapshots=missing
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-full-reports
           path: |
@@ -69,7 +69,7 @@ jobs:
         if: always()
         run: make test-perf-web
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: performance-reports
           path: reports/
@@ -84,7 +84,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: make security-app
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zap-report
           path: reports/
@@ -125,7 +125,7 @@ jobs:
           profile: pixel_6
           script: adb install app.apk && bash scripts/run-maestro.sh maestro-android
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-reports
           path: |
@@ -160,7 +160,7 @@ jobs:
           } > .env
       - run: bash scripts/run-maestro.sh maestro-ios
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-reports
           path: |
@@ -183,7 +183,7 @@ jobs:
           node-version: 22
       - run: cp .env.example .env && make test-ai-evals
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ai-eval-report
           path: reports/

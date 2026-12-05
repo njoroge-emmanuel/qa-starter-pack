@@ -59,7 +59,7 @@ jobs:
           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
       - run: make security-code
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: code-security-reports
           path: reports/
@@ -75,7 +75,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: make test-unit
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unit-reports
           path: reports/
@@ -91,7 +91,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: make test-backend
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-reports
           path: reports/
@@ -107,7 +107,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: make test-api
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: api-reports
           path: reports/
@@ -130,7 +130,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: make test-web
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-reports
           path: reports/
@@ -148,7 +148,7 @@ jobs:
           browsers: chromium
       - run: make test-e2e
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-reports
           path: reports/
