@@ -1,0 +1,21 @@
+# Smoke 02: a valid user can log in.
+# TODO for your app: replace the ids below with your app's accessibility ids
+# (find them with `maestro studio`, which lets you click elements and copy their ids).
+appId: ${APP_ID}
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "email_input"
+- inputText: ${TEST_USER}
+- tapOn:
+    id: "password_input"
+- inputText: ${TEST_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "login_button"
+- assertVisible:
+    id: "home_screen"
+- takeScreenshot: reports/screens/02-logged-in

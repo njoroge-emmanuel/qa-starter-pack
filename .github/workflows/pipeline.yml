@@ -1,0 +1,183 @@
+# THE PIPELINE - runs on every pull request and every merge to main.
+# Stages run fastest-first. A stage only starts if the one before it passed, so you get
+# the cheapest feedback first and never waste minutes on slow tests when a fast one already failed.
+#
+#   1 Lint ──┬─ 1 Code security
+#            └─ 2 Unit ── 3 Backend ── 4 API ──┬─ 5 Web
+#                                              └─ 6 End-to-end
+#
+# On pull requests, web runs smoke + accessibility in Chromium. On main, web runs all 5 browser profiles.
+name: Pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Web/E2E target and test account. Set them under Settings > Secrets and variables > Actions.
+  # Empty values fall back to the public practice shop so the pipeline works on day one.
+  BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+  TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
+  TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
+  DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
+
+jobs:
+  lint:
+    name: 1 · Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make lint
+
+  code-security:
+    name: 1 · Code security
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, so Gitleaks can check every commit
+      - uses: ./.github/actions/setup
+      - name: Install security scanners
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@latest
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          pip install --quiet semgrep
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+      - run: make security-code
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-security-reports
+          path: reports/
+          retention-days: 14
+
+  unit:
+    name: 2 · Unit tests
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make test-unit
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-reports
+          path: reports/
+          retention-days: 14
+
+  backend:
+    name: 3 · Backend tests
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make test-backend
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: reports/
+          retention-days: 14
+
+  api:
+    name: 4 · API tests
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make test-api
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-reports
+          path: reports/
+          retention-days: 14
+
+  web:
+    name: 5 · Web tests
+    needs: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browsers: ${{ github.event_name == 'pull_request' && 'chromium' || 'chromium firefox webkit' }}
+      - name: Smoke + accessibility (pull requests)
+        if: github.event_name == 'pull_request'
+        run: make test-web-smoke test-a11y
+      - name: All browsers (main)
+        if: github.event_name != 'pull_request'
+        run: make test-web
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-reports
+          path: reports/
+          retention-days: 14
+
+  e2e:
+    name: 6 · End-to-end tests
+    needs: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - run: make test-e2e
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: reports/
+          retention-days: 14
+
+  summary:
+    name: Pipeline result
+    if: always()
+    needs: [lint, code-security, unit, backend, api, web, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write summary
+        run: |
+          {
+            echo "## Pipeline result"
+            echo ""
+            echo "| Stage | Result |"
+            echo "| --- | --- |"
+            echo "| 1 · Lint | ${{ needs.lint.result }} |"
+            echo "| 1 · Code security | ${{ needs.code-security.result }} |"
+            echo "| 2 · Unit | ${{ needs.unit.result }} |"
+            echo "| 3 · Backend | ${{ needs.backend.result }} |"
+            echo "| 4 · API | ${{ needs.api.result }} |"
+            echo "| 5 · Web | ${{ needs.web.result }} |"
+            echo "| 6 · End-to-end | ${{ needs.e2e.result }} |"
+            echo ""
+            echo "\"skipped\" means an earlier stage failed. Reports are attached to this run under Artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
+      # This single check is the one to mark as "required" in branch protection.
+      - name: Fail if any stage failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

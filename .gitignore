@@ -1,0 +1,26 @@
+# Secrets and local settings
+.env
+
+# Dependencies and build output
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.bin/
+
+# Test output (reports are uploaded as CI artifacts instead)
+reports/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+.promptfoo/
+
+# App builds
+*.apk
+*.aab
+*.ipa
+build/
+
+# OS
+.DS_Store

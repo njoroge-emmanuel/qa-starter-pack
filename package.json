@@ -1,0 +1,33 @@
+{
+  "name": "qa-starter-pack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QA starter pack: unit, backend, API, web, end-to-end, mobile, performance, security and AI testing in one pipeline",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:unit:node": "vitest run services/node-tasks/tests/validate.test.ts",
+    "test:backend:node": "vitest run services/node-tasks/tests/app.test.ts",
+    "test:api": "playwright test --project=api",
+    "test:web": "playwright test --project=web-chromium --project=web-firefox --project=web-webkit --project=web-mobile-safari --project=web-mobile-chrome",
+    "test:web:smoke": "playwright test --project=web-chromium --grep @smoke",
+    "test:e2e": "playwright test --project=e2e",
+    "test:visual:update": "playwright test --project=web-chromium --grep @visual --update-snapshots",
+    "report": "playwright show-report reports/playwright",
+    "codegen": "playwright codegen",
+    "start:go": "cd services/go-tasks && go run .",
+    "start:node": "tsx services/node-tasks/src/server.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.50.0",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.0.0",
+    "@types/supertest": "^6.0.2",
+    "dotenv": "^16.4.0",
+    "express": "^4.21.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,5 @@
+# Maestro workspace config.
+# Flows are picked up from the flows/ folder; tags let you run subsets:
+#   maestro test mobile/maestro/flows --include-tags=smoke
+flows:
+  - "flows/**"

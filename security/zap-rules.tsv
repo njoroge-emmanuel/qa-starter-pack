@@ -1,0 +1,7 @@
+# OWASP ZAP rule config. Format: <rule id><TAB><IGNORE|INFO|WARN|FAIL><TAB><note>
+# Rules not listed use ZAP's default (WARN = reported, doesn't fail the build).
+# Rules marked FAIL break the build. Full list of rule ids: https://www.zaproxy.org/docs/alerts/
+10020	FAIL	(Anti-clickjacking header missing)
+10021	FAIL	(X-Content-Type-Options header missing)
+40012	FAIL	(Cross Site Scripting - reflected)
+40018	FAIL	(SQL Injection)

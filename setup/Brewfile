@@ -1,0 +1,38 @@
+# QA Starter Pack - Mac toolkit. Free; open source unless marked otherwise.
+# Installed by: make setup   (or: brew bundle --file=setup/Brewfile)
+
+# ---- Languages and core tools ----
+brew "git"
+brew "gh"                        # GitHub CLI: create repos, read CI results
+brew "make"                      # Newer GNU Make (macOS ships an old one, which also works)
+brew "go"                        # Go: sample service, unit and backend tests
+brew "node@22"                   # Node: Playwright, TypeScript tests
+brew "python@3.12"               # Python: sample service, pytest
+brew "jq"                        # Read JSON in the terminal
+
+# ---- Mobile ----
+cask "temurin@17"                # Java 17, needed by Maestro and Android tools
+cask "android-studio"            # Android emulator + SDK (free, not fully open source)
+cask "android-platform-tools"    # adb
+brew "scrcpy"                    # Mirror and control a real Android phone
+
+# ---- Containers (for ZAP and MobSF) ----
+brew "colima"                    # Open-source container runtime for Mac
+brew "docker"                    # Docker command-line tool (works with Colima)
+
+# ---- Performance ----
+brew "k6"                        # Load testing
+
+# ---- Security ----
+brew "gitleaks"                  # Finds secrets committed to Git
+brew "semgrep"                   # Finds risky code patterns (static analysis)
+brew "trivy"                     # Finds vulnerable dependencies and misconfigurations
+cask "zap"                       # OWASP ZAP desktop app, for manual security testing
+brew "mitmproxy"                 # Inspect and change network traffic
+
+# ---- API and reports ----
+cask "bruno"                     # API client; collections are plain files in Git
+brew "allure"                    # Rich test reports (optional)
+
+# ---- Editor ----
+cask "vscodium"                  # Open-source build of VS Code

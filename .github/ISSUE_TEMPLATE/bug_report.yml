@@ -1,0 +1,63 @@
+name: Bug report
+description: Report a defect found by testing
+title: "[Bug] <where>: <what goes wrong>"
+labels: [bug]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: See docs/test-strategy.md for definitions
+      options: [Critical, High, Medium, Low]
+    validations: { required: true }
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options: [Web, iOS, Android, API / backend]
+    validations: { required: true }
+  - type: input
+    id: environment
+    attributes:
+      label: Environment and build
+      placeholder: "Staging, build 1.4.2 (231)"
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes:
+      label: Device / browser
+      placeholder: "iPhone 15, iOS 18.2 / Chrome on macOS"
+  - type: input
+    id: found-by
+    attributes:
+      label: Found by
+      placeholder: "Pipeline stage 5, test 'login page › wrong password' / exploratory session / user report"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected result }
+    validations: { required: true }
+  - type: textarea
+    id: actual
+    attributes: { label: Actual result }
+    validations: { required: true }
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often
+      options: [Always, Sometimes, Once]
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots, recordings, CI run link, trace, logs. Never paste real passwords or customer data.

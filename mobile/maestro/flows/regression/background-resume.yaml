@@ -1,0 +1,16 @@
+# Regression: app keeps its state after going to the background and coming back,
+# and survives a rotation. Runs after a login so it checks a real screen.
+appId: ${APP_ID}
+tags:
+  - regression
+---
+- runFlow: ../smoke/02-login.yaml
+- pressKey: Home
+- launchApp            # bring it back without clearing state
+- assertVisible:
+    id: "home_screen"
+- setOrientation: LANDSCAPE
+- assertVisible:
+    id: "home_screen"
+- setOrientation: PORTRAIT
+- takeScreenshot: reports/screens/resume

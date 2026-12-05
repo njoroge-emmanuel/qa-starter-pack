@@ -1,0 +1,190 @@
+# NIGHTLY - the slower and heavier stages. Runs at 03:00 Nairobi time, Monday to Friday, and on demand
+# (Actions tab > Nightly > Run workflow). Results are reviewed each morning; they don't block merges.
+#
+# Stages that need something only you can provide are OFF until you switch them on with a
+# repository variable (Settings > Secrets and variables > Actions > Variables):
+#   ENABLE_ANDROID=true   + ANDROID_APK_URL, ANDROID_APP_ID          (Stage 7, Android)
+#   ENABLE_IOS=true       + IOS_APP_ZIP_URL, IOS_BUNDLE_ID           (Stage 7, iOS)
+#   ENABLE_AI_EVALS=true  + secret ANTHROPIC_API_KEY or OPENAI_API_KEY (Stage 10)
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 0 * * 1-5" # 00:00 UTC = 03:00 Nairobi
+  workflow_dispatch:
+    inputs:
+      load_profile:
+        description: "k6 profile"
+        type: choice
+        options: [smoke, load, stress, spike, soak]
+        default: load
+
+permissions:
+  contents: read
+
+env:
+  BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+  TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
+  TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
+  DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
+
+jobs:
+  web-full:
+    name: 5 · Web, all browsers + visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium firefox webkit
+      - run: make test-web
+      # CI keeps its own Linux screenshots (they differ slightly from Mac ones).
+      # The first run creates them; download the artifact and commit the *-linux.png files once.
+      - name: Visual regression
+        if: always()
+        run: npx playwright test --project=web-chromium --grep @visual --update-snapshots=missing
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-full-reports
+          path: |
+            reports/
+            tests/web/specs/*-snapshots/
+          retention-days: 14
+
+  performance:
+    name: 8 · Load (k6) + page speed (Lighthouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - uses: grafana/setup-k6-action@v1
+      - name: k6 load test against the sample API
+        run: make test-load PROFILE=${{ inputs.load_profile || 'load' }}
+      - name: Lighthouse budgets
+        if: always()
+        run: make test-perf-web
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-reports
+          path: reports/
+          retention-days: 14
+
+  app-security:
+    name: 9 · Security scan (OWASP ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: make security-app
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: reports/
+          retention-days: 30
+
+  android:
+    name: 7 · Mobile, Android emulator
+    if: vars.ENABLE_ANDROID == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM (hardware acceleration for the emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Download the app
+        run: curl -fsSL "${{ vars.ANDROID_APK_URL }}" -o app.apk
+      - name: Write .env
+        run: |
+          {
+            echo "APP_ID=${{ vars.ANDROID_APP_ID }}"
+            echo "MOBILE_TEST_USER=${{ secrets.MOBILE_TEST_USER }}"
+            echo "MOBILE_TEST_PASSWORD=${{ secrets.MOBILE_TEST_PASSWORD }}"
+          } > .env
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: adb install app.apk && bash scripts/run-maestro.sh maestro-android
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-reports
+          path: |
+            reports/
+            ~/.maestro/tests/
+          retention-days: 14
+
+  ios:
+    name: 7 · Mobile, iOS Simulator
+    if: vars.ENABLE_IOS == 'true'
+    runs-on: macos-latest # macOS minutes cost 10x Linux minutes on private repos
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Boot a simulator and install the app
+        run: |
+          curl -fsSL "${{ vars.IOS_APP_ZIP_URL }}" -o app.zip && unzip -q app.zip -d build
+          DEVICE=$(xcrun simctl list devices available | grep -m1 "iPhone" | sed -E 's/.*\(([A-F0-9-]{36})\).*/\1/')
+          echo "Using simulator $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl install "$DEVICE" build/*.app
+      - name: Write .env
+        run: |
+          {
+            echo "APP_ID=${{ vars.IOS_BUNDLE_ID }}"
+            echo "MOBILE_TEST_USER=${{ secrets.MOBILE_TEST_USER }}"
+            echo "MOBILE_TEST_PASSWORD=${{ secrets.MOBILE_TEST_PASSWORD }}"
+          } > .env
+      - run: bash scripts/run-maestro.sh maestro-ios
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-reports
+          path: |
+            reports/
+            ~/.maestro/tests/
+          retention-days: 14
+
+  ai-evals:
+    name: 10 · AI feature evals (promptfoo)
+    if: vars.ENABLE_AI_EVALS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cp .env.example .env && make test-ai-evals
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-eval-report
+          path: reports/
+          retention-days: 14

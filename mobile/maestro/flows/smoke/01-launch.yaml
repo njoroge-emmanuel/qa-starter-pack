@@ -1,0 +1,10 @@
+# Smoke 01: the app installs, launches and shows its first screen.
+# Works for any app: only APP_ID from .env is needed.
+appId: ${APP_ID}
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- takeScreenshot: reports/screens/01-launch
+- assertNotVisible: "Something went wrong"

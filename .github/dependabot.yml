@@ -1,0 +1,19 @@
+# Keeps test tools and libraries up to date automatically.
+# Dependabot opens a pull request each week; the Pipeline tests it before you merge.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      test-tools:
+        patterns: ["*"]
+  - package-ecosystem: gomod
+    directory: /services/go-tasks
+    schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directory: /services/python-tasks
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

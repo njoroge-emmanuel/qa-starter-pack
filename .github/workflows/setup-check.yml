@@ -1,0 +1,32 @@
+# SETUP CHECK - proves the Mac install automation still works.
+# Runs the real install script on a clean GitHub macOS machine on the 1st of each month, whenever the
+# setup files change, and on demand. If a tool is renamed or removed from Homebrew, this fails first -
+# before a new team member hits it.
+name: Setup check
+
+on:
+  schedule:
+    - cron: "0 6 1 * *" # 1st of each month, 09:00 Nairobi
+  push:
+    branches: [main]
+    paths:
+      - "setup/**"
+      - ".github/workflows/setup-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-on-mac:
+    name: Install script on macOS
+    runs-on: macos-latest # macOS minutes cost 10x Linux minutes on private repos; this runs rarely on purpose
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the install script
+        run: bash setup/install-mac.sh
+      - name: Verify (core tools must all pass)
+        run: |
+          export PATH="/opt/homebrew/opt/node@22/bin:/opt/homebrew/opt/python@3.12/libexec/bin:$HOME/.maestro/bin:$HOME/go/bin:$PATH"
+          bash setup/verify.sh
