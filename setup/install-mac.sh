@@ -56,6 +56,10 @@ fi
 
 # 4. Tools from the Brewfile ------------------------------------------------------
 step "4/10 Tools from setup/Brewfile (this is the long step)"
+# Maestro comes from its maker's own Homebrew "tap". Homebrew only installs from a third-party tap after
+# you trust it, so we trust exactly this one tap (published by mobile.dev, the makers of Maestro).
+brew tap mobile-dev-inc/tap
+brew trust mobile-dev-inc/tap
 brew bundle --file="$REPO_ROOT/setup/Brewfile"
 
 # 5. Environment variables ------------------------------------------------------------
