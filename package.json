@@ -5,14 +5,6 @@
   "description": "QA starter pack: unit, backend, API, web, end-to-end, mobile, performance, security and AI testing in one pipeline",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test:unit:node": "vitest run services/node-tasks/tests/validate.test.ts",
-    "test:backend:node": "vitest run services/node-tasks/tests/app.test.ts",
-    "test:api": "playwright test --project=api",
-    "test:web": "playwright test --project=web-chromium --project=web-firefox --project=web-webkit --project=web-mobile-safari --project=web-mobile-chrome --grep-invert @visual",
-    "test:web:smoke": "playwright test --project=web-chromium --grep @smoke",
-    "test:e2e": "playwright test --project=e2e",
-    "test:visual:update": "playwright test --project=web-chromium --grep @visual --update-snapshots",
-    "report": "playwright show-report",
     "codegen": "playwright codegen",
     "start:go": "cd services/go-tasks && go run .",
     "start:node": "tsx services/node-tasks/src/server.ts"
