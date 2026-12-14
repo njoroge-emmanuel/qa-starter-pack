@@ -38,11 +38,16 @@ static and code security → unit → backend → API → web → end-to-end →
 ## How to work
 1. Read the requirement or test cases first (often in `docs/` or pasted by the user).
 2. List scenarios, including negative and edge cases. If the requirement is unclear, ask before writing code.
-3. Write the tests, then run them (`make test-unit`, `make test-api`, `npx playwright test <file> --project=web-chromium`).
+3. Write the tests, then run them with the `make` targets (`make test-unit`, `make test-api`, `make test-web-pr`).
+   Every check is defined once in the Makefile and CI calls the same targets: never add a test command to a
+   workflow without adding it to the Makefile, and run `make check-tooling` after changing either.
 4. If a test fails because of a real product bug, don't change the test to pass: report the bug using `docs/templates/bug-report.md`.
 5. Before finishing, run `make lint` and the tests you touched. Say exactly what you ran and what passed.
 
 ## When asked to triage a failure
-Read `reports/` (Playwright trace and screenshot, JUnit files, Maestro output). Classify the failure as
+Run `make results` first: it lists every suite as passed, failed, blocked or skipped. Then read the suite's files:
+`reports/junit/<suite>.xml`, `reports/playwright/<suite>/`, `reports/playwright-artifacts/<suite>/` (traces,
+screenshots, videos) and the Maestro output. A **blocked** test never reached its assertion: fix the environment, don't
+touch the test. Classify the failure as
 product bug, test bug, flaky test or environment problem, and give the evidence. For flaky tests, find the root
 cause; don't just add retries or longer timeouts.

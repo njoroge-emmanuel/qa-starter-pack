@@ -33,5 +33,5 @@ runs:
       shell: bash
       env:
         BROWSERS: ${{ inputs.browsers }}
-      # $BROWSERS is deliberately unquoted: it holds a space-separated list of browser names
-      run: npx playwright install --with-deps $BROWSERS
+      # Installs the browsers for the Playwright version pinned in package-lock.json (never a newer global one).
+      run: make browsers BROWSERS="$BROWSERS" WITH_DEPS=--with-deps

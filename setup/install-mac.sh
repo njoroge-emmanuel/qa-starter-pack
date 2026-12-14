@@ -91,10 +91,10 @@ fi
 # 8. Project dependencies -----------------------------------------------------------------
 step "8/10 Project dependencies (Node packages, Playwright browsers, Python packages, Go modules)"
 npm install
-npx playwright install chromium firefox webkit
+make browsers   # the browsers for the Playwright version pinned in package-lock.json
 python3 -m venv .venv
 .venv/bin/pip install --quiet --upgrade pip
-.venv/bin/pip install --quiet -r services/python-tasks/requirements.txt
+.venv/bin/pip install --quiet -r services/python-tasks/requirements.txt -r scripts/requirements.txt
 (cd services/go-tasks && go mod download)
 
 # 9. Settings file ----------------------------------------------------------------------------

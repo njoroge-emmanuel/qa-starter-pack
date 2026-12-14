@@ -41,14 +41,14 @@ jobs:
           TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
         run: make test-web
-      # Compares against the approved Linux screenshots. Create or refresh them with the
-      # "Update visual baselines" workflow. Until they exist, this step creates them and passes.
+      # Compares against the approved Linux screenshots in tests/web/specs/visual.spec.ts-snapshots.
+      # After an intended design change, refresh them with the "Update visual baselines" workflow.
       - name: Visual regression
         if: always()
         env:
           TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
-        run: npx playwright test --project=web-chromium --grep @visual --update-snapshots=missing
+        run: make test-visual
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -132,7 +132,7 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_6
-          script: adb install app.apk && bash scripts/run-maestro.sh maestro-android
+          script: adb install app.apk && make test-mobile
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -169,7 +169,7 @@ jobs:
             echo "MOBILE_TEST_USER=${{ secrets.MOBILE_TEST_USER }}"
             echo "MOBILE_TEST_PASSWORD=${{ secrets.MOBILE_TEST_PASSWORD }}"
           } > .env
-      - run: bash scripts/run-maestro.sh maestro-ios
+      - run: make test-mobile
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

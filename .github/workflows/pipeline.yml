@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: make lint
+      - run: make lint check-tooling
 
   code-security:
     name: 1 · Code security
@@ -131,7 +131,7 @@ jobs:
         env:
           TEST_USER: ${{ secrets.TEST_USER || 'standard_user' }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'secret_sauce' }}
-        run: make test-web-smoke test-a11y
+        run: make test-web-pr
       - name: All browsers (main)
         if: github.event_name != 'pull_request'
         env:

@@ -9,6 +9,10 @@ const WEB_URL = process.env.BASE_URL ?? 'https://www.saucedemo.com';
 const API_URL = process.env.API_BASE_URL ?? 'http://localhost:8080';
 const usingLocalApi = API_URL.startsWith('http://localhost');
 
+// Every run writes to its own files, named after the suite (PW_SUITE, set by the Makefile), so running one
+// suite never erases another suite's report, JUnit file, traces or screenshots.
+const SUITE = (process.env.PW_SUITE ?? 'adhoc').replace(/[^a-z0-9-]/gi, '-');
+
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,               // a forgotten test.only fails CI instead of silently skipping tests
@@ -16,11 +20,11 @@ export default defineConfig({
   workers: isCI ? 4 : undefined,
   timeout: 30_000,
   expect: { timeout: 5_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
-  outputDir: 'reports/playwright-artifacts',
+  outputDir: `reports/playwright-artifacts/${SUITE}`,
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'reports/playwright', open: 'never' }],
-    ['junit', { outputFile: 'reports/playwright-junit.xml' }],
+    ['html', { outputFolder: `reports/playwright/${SUITE}`, open: 'never' }],
+    ['junit', { outputFile: `reports/junit/playwright-${SUITE}.xml` }],
   ],
   use: {
     trace: 'retain-on-failure',
