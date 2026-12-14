@@ -1,78 +1,113 @@
-# QA Starter Pack
+# QA Starter Pack 🧪
 
-One repo, one pipeline, ten kinds of testing, all with free tools.
-It works on day one: the samples test a small API in this repo and a public practice shop.
-Then you point each stage at your own product.
+A free, open-source testing pipeline that brings every layer of QA into one place:
+unit, backend, API, web, end-to-end, accessibility, visual, mobile, performance,
+security and AI testing.
 
-## Quick start (Mac)
+Clone it, point it at your app, and you have a working QA pipeline on day one.
+It ships with three sample services (Go, Node and Python) and a public practice shop
+as the default target, so everything runs before you change a single line.
+
+## Why this exists
+
+Most teams know they *should* test at every layer, but wiring it all together takes
+weeks and the tools are scattered. This pack gives you a ready-made, followable
+structure built only on free and open-source tools, plus the checklists and templates
+a QA team uses every day.
+
+## What's inside
+
+| Layer | Tools | Where |
+|---|---|---|
+| Lint & types | TypeScript (`tsc`) | `make lint` |
+| Code security | Gitleaks, Semgrep, Trivy, govulncheck | `make security-code` |
+| Unit | Vitest, Go `testing`, pytest | `services/` |
+| Backend | Supertest, Go and Python service tests | `services/` |
+| API | Playwright API testing (OpenAPI spec included) | `tests/api/` |
+| Web | Playwright: Chromium, Firefox, WebKit, mobile Safari, mobile Chrome | `tests/web/` |
+| Accessibility | axe-core | `make test-a11y` |
+| Visual regression | Playwright screenshots, reviewed by pull request | `tests/web/specs/` |
+| End-to-end | Playwright user journeys | `tests/e2e/` |
+| Mobile | Maestro (Android emulator and iOS Simulator) | `mobile/maestro/` |
+| Load | k6 (smoke, load, stress, spike, soak profiles) | `performance/k6/` |
+| Page speed | Lighthouse budgets | `performance/lighthouse/` |
+| App security | OWASP ZAP API scan + pen-test checklist | `security/` |
+| AI testing | promptfoo evals + ready-to-use QA prompts | `ai/` |
+
+## Getting started (macOS)
 
 ```bash
-# 0. Install Xcode from the Mac App Store and open it once. Then:
-gh repo clone njoroge-emmanuel/qa-starter-pack && cd qa-starter-pack
-make setup      # installs everything (45-90 min, safe to re-run)
-# open a NEW Terminal window, cd back into the folder, then:
-make verify     # checks every tool
-make test-pr    # runs the pull request pipeline (~5 min)
-make report     # opens the results
+git clone https://github.com/njoroge-emmanuel/qa-starter-pack.git
+cd qa-starter-pack
+bash setup/install-mac.sh     # installs everything from setup/Brewfile
+bash setup/verify.sh          # confirms every tool is ready
+cp .env.example .env          # add your own values
 ```
 
-New here? Follow **[docs/walkthrough.md](docs/walkthrough.md)**. It takes you through every step.
+Out of the box, web and E2E tests run against a public practice shop
+(saucedemo.com). Set `BASE_URL` in `.env` to test your own app.
 
-## The pipeline
+## Running tests
 
-```mermaid
-flowchart LR
-  S1[1 Code checks] --> S2[2 Unit] --> S3[3 Backend] --> S4[4 API]
-  S4 --> S5[5 Web] & S6[6 End-to-end]
-  S5 & S6 -. nightly .-> S7[7 Mobile] & S8[8 Load] & S9[9 Security] & S10[10 AI]
+```bash
+make lint                # types and lint
+make test-unit           # unit tests
+make test-backend        # backend service tests
+make test-api            # API tests
+make test-web-smoke      # quick web smoke run (Chromium)
+make test-web            # all five browser profiles
+make test-a11y           # accessibility checks
+make test-e2e            # end-to-end journeys
+make test-load PROFILE=smoke   # k6: smoke | load | stress | spike | soak
+make test-perf-web       # Lighthouse page-speed budgets
+make security-code       # secrets, code and dependency scans
+make security-app        # OWASP ZAP scan
+make test-ai-evals       # AI evals (needs an API key)
+npm run report           # open the Playwright HTML report
 ```
 
-Fast tests run first, and each stage starts only if the one before it passed.
+## The CI pipeline
 
-| Stage | Checks | Tools | Command | In CI |
-| --- | --- | --- | --- | --- |
-| 1 Code checks | Formatting, types, leaked secrets, risky code, vulnerable packages | gofmt, tsc, Gitleaks, Semgrep, Trivy, govulncheck | `make lint` `make security-code` | Every PR |
-| 2 Unit | Single functions (Go, TypeScript, Python) | go test, Vitest, pytest | `make test-unit` | Every PR |
-| 3 Backend | Service routes and errors, in memory | httptest, Supertest, TestClient | `make test-backend` | Every PR |
-| 4 API | The API over HTTP, like a real client | Playwright | `make test-api` | Every PR |
-| 5 Web | Pages in 5 browser profiles, accessibility, visuals | Playwright, axe | `make test-web` | PR: smoke · Nightly: all |
-| 6 End-to-end | Whole user journeys | Playwright | `make test-e2e` | Every PR |
-| 7 Mobile | iOS and Android apps | Maestro | `make test-mobile` | Nightly (switch on) |
-| 8 Load and performance | Speed under traffic, page speed | k6, Lighthouse | `make test-load` `make test-perf-web` | Nightly |
-| 9 Security / pen testing | Attacks on the running app, mobile app scan | OWASP ZAP, MobSF | `make security-app` | Nightly |
-| 10 AI | AI feature quality and safety; AI agents that help write tests | promptfoo, any AI coding tool | `make test-ai-evals` | Nightly (switch on) |
+Every pull request and every merge to `main` runs the pipeline in GitHub Actions,
+fastest stages first, so you get cheap feedback before slow tests run:
 
-`make help` lists every command.
+```
+1 Lint ──┬─ 1 Code security
+         └─ 2 Unit ── 3 Backend ── 4 API ──┬─ 5 Web
+                                           └─ 6 End-to-end
+```
 
-## What's where
+- **Pull requests:** web runs smoke + accessibility in Chromium.
+- **Main:** web runs all five browser profiles.
+- **Nightly (Mon–Fri):** full browser + visual run, k6 load, Lighthouse, OWASP ZAP,
+  and, when switched on, Android, iOS and AI evals.
+- **Monthly:** the Mac setup script is tested on a clean machine, so new team
+  members never hit a broken install.
 
-| Folder | Contents |
-| --- | --- |
-| `docs/` | **Walkthrough**, test strategy, checklists, templates |
-| `setup/` | Install and verify scripts, list of tools |
-| `services/` | Sample Tasks API in Go, TypeScript and Python, with unit and backend tests |
-| `tests/` | API, web and end-to-end tests (Playwright) |
-| `mobile/` | iOS and Android tests (Maestro) |
-| `performance/` | Load tests (k6) and page speed budgets (Lighthouse) |
-| `security/` | ZAP rules and the manual pen test checklist |
-| `ai/` | AI feature evals and ready-made prompts for AI coding tools |
-| `.github/` | Pipeline, nightly, setup-check and screenshot-approval workflows, Dependabot, bug form |
+Mobile and AI stages are off until you enable them with repository variables.
+See the comments at the top of `.github/workflows/nightly.yml`.
 
-## Tools and licences
+## Beyond the tests
 
-All free. All open source except Xcode and Android Studio (free, and the only way to run iOS simulators and the official Android emulator).
+`docs/` holds the everyday QA toolkit: a test strategy, a walkthrough, checklists for
+exploratory sessions, Figma reviews, requirement reviews and releases, and templates
+for bug reports, test cases and release reports.
 
-| Tool | Licence | | Tool | Licence |
-| --- | --- | --- | --- | --- |
-| [Playwright](https://playwright.dev) | Apache 2.0 | | [Gitleaks](https://github.com/gitleaks/gitleaks) | MIT |
-| [Vitest](https://vitest.dev) | MIT | | [Semgrep CE](https://github.com/semgrep/semgrep) | LGPL 2.1 |
-| [pytest](https://pytest.org) | MIT | | [Trivy](https://trivy.dev) | Apache 2.0 |
-| [Maestro](https://maestro.dev) | Apache 2.0 | | [OWASP ZAP](https://www.zaproxy.org) | Apache 2.0 |
-| [axe-core](https://github.com/dequelabs/axe-core) | MPL 2.0 | | [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) | GPL 3.0 |
-| [k6](https://k6.io) | AGPL 3.0 | | [promptfoo](https://www.promptfoo.dev) | MIT |
-| [Lighthouse](https://github.com/GoogleChrome/lighthouse) | Apache 2.0 | | [Colima](https://github.com/abiosoft/colima) | MIT |
+`ai/prompts/` has ready-to-use prompts for writing tests, triaging failures, reviewing
+requirements, exploring an app and drafting bug and release reports.
 
-GitHub Actions is free for public repos and includes free monthly minutes for private repos.
-The AI evals call a paid AI API, so they stay off until you add a key.
+New here? Start with [`docs/walkthrough.md`](docs/walkthrough.md).
 
-> Only run load tests and security scans against systems you own or have written permission to test.
+## Contributing
+
+Ideas, fixes and new test layers are welcome. Open an issue or a pull request;
+templates for both are included.
+
+## License
+
+MIT: free to use, change and share.
+
+---
+
+Made by [Njoroge Emmanuel](https://www.linkedin.com/in/njoroge-emmanuel-2586b517a/) in Nairobi, Kenya.
+Also building [ImaraAutomata](https://imaraautomata.dev/): catch it, prove it, ship it.
