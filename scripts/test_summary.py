@@ -12,14 +12,17 @@ only *looks* clean ("0 failures", but every test errored) can never pass.
 Usage:
     python3 scripts/test_summary.py [--dir reports/junit] [--expect go-unit node-unit ...] [--title "Unit tests"]
 Writes a Markdown table to the terminal, and to the GitHub job summary when $GITHUB_STEP_SUMMARY is set.
-Only the Python standard library is used.
+Reports are parsed with defusedxml (hardened against malicious XML); run it with the repo's .venv Python.
 """
 import argparse
 import os
 import re
 import sys
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from xml.etree.ElementTree import Element
+
+from defusedxml import ElementTree as SafeET
+from defusedxml.common import DefusedXmlException
 
 # A failure whose message matches one of these never reached the product: it is blocked, not failed.
 BLOCKED_PATTERNS = re.compile(
@@ -30,7 +33,7 @@ BLOCKED_PATTERNS = re.compile(
 )
 
 
-def classify(case: ET.Element) -> tuple[str, str]:
+def classify(case: Element) -> tuple[str, str]:
     for child in case:
         tag = child.tag.lower()
         message = (child.get("message") or child.text or "").strip().splitlines()
@@ -47,8 +50,8 @@ def classify(case: ET.Element) -> tuple[str, str]:
 def read_suite(path: Path) -> dict:
     result = {"name": path.stem, "passed": 0, "failed": 0, "blocked": 0, "skipped": 0, "problems": [], "note": ""}
     try:
-        root = ET.parse(path).getroot()
-    except (ET.ParseError, OSError) as exc:
+        root = SafeET.parse(path).getroot()
+    except (SafeET.ParseError, DefusedXmlException, OSError) as exc:
         result["blocked"] = 1
         result["note"] = f"report unreadable ({exc.__class__.__name__}): the run probably crashed"
         return result

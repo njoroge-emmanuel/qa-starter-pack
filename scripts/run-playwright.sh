@@ -23,5 +23,5 @@ fi
 if [ "$status" -eq 0 ]; then
   PW_SUITE="$suite" npx --no-install playwright test "$@" || status=1
 fi
-python3 scripts/test_summary.py --title "$title" --expect "playwright-${suite}" || status=1
+"${PYTHON:-.venv/bin/python}" scripts/test_summary.py --title "$title" --expect "playwright-${suite}" || status=1
 exit "$status"

@@ -121,3 +121,13 @@ def test_classify_failure_messages(message, expected):
     from xml.etree import ElementTree as ET
     case = ET.fromstring(f'<testcase name="t"><failure message="{message}"/></testcase>')
     assert test_summary.classify(case)[0] == expected
+
+
+def test_malicious_report_is_refused_not_read(tmp_path):
+    # An XML "external entity" in a report must never be expanded (it could read local files).
+    (tmp_path / "evil.xml").write_text(
+        '<?xml version="1.0"?><!DOCTYPE t [<!ENTITY x SYSTEM "file:///etc/passwd">]>'
+        '<testsuites><testsuite><testcase name="&x;"/></testsuite></testsuites>')
+    res = run_summary(tmp_path, "evil")
+    assert res.returncode == 1
+    assert "root:" not in res.stdout and "report unreadable" in res.stdout

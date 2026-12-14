@@ -11,6 +11,7 @@ PROFILE  ?= smoke
 PLAYWRIGHT := npx --no-install playwright
 BROWSERS ?= chromium firefox webkit
 PW_RUN   := bash scripts/run-playwright.sh
+PYTHON   := .venv/bin/python
 
 .DEFAULT_GOAL := help
 .PHONY: help setup verify install browsers lint check-tooling security-code test-unit test-backend test-api test-web test-web-pr test-web-smoke \
@@ -70,7 +71,7 @@ test-unit: ## [2] Unit tests in Go, TypeScript and Python
 	  echo "--- Go"; bash scripts/run-go-tests.sh go-unit 'TestValidate|TestStore' || status=1; \
 	  echo "--- TypeScript"; npx --no-install vitest run services/node-tasks/tests/validate.test.ts --outputFile.junit=reports/junit/node-unit.xml || status=1; \
 	  echo "--- Python"; (cd $(PY_DIR) && $(PYTEST) -m unit --junitxml=../../reports/junit/python-unit.xml) || status=1; \
-	  python3 scripts/test_summary.py --title "Unit tests" --expect go-unit node-unit python-unit || status=1; \
+	  $(PYTHON) scripts/test_summary.py --title "Unit tests" --expect go-unit node-unit python-unit || status=1; \
 	  exit $$status
 
 # ---------------------------------------------------------------- Stage 3: backend tests
@@ -79,7 +80,7 @@ test-backend: ## [3] Backend tests: real handlers, in memory (Go, TypeScript, Py
 	  echo "--- Go"; bash scripts/run-go-tests.sh go-backend 'TestServer' -cover || status=1; \
 	  echo "--- TypeScript"; npx --no-install vitest run services/node-tasks/tests/app.test.ts --outputFile.junit=reports/junit/node-backend.xml || status=1; \
 	  echo "--- Python"; (cd $(PY_DIR) && $(PYTEST) -m backend --junitxml=../../reports/junit/python-backend.xml) || status=1; \
-	  python3 scripts/test_summary.py --title "Backend tests" --expect go-backend node-backend python-backend || status=1; \
+	  $(PYTHON) scripts/test_summary.py --title "Backend tests" --expect go-backend node-backend python-backend || status=1; \
 	  exit $$status
 
 # ---------------------------------------------------------------- Stage 4: API tests
@@ -158,7 +159,7 @@ test-all: test-pr test-nightly ## Everything that runs on this Mac without a dev
 	@echo "Full local run passed."
 
 results: ## Summarise every report in reports/junit: passed, failed, blocked, skipped
-	@python3 scripts/test_summary.py --title "All results"
+	@$(PYTHON) scripts/test_summary.py --title "All results"
 
 # ---------------------------------------------------------------- Helpers
 report: ## Open a Playwright HTML report: make report SUITE=web-pr (suites: api web-pr web e2e visual ...)

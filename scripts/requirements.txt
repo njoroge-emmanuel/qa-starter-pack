@@ -2,3 +2,4 @@
 # Installed into .venv by `make install`.
 pyyaml==6.0.3
 pytest>=9.2.0,<10
+defusedxml==0.7.1
