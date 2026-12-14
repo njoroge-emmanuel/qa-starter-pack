@@ -33,6 +33,7 @@ check "Python packages"  "[ -x .venv/bin/pytest ] && echo installed" required "m
 echo ""
 echo "Stages 1-6 - Code, unit, backend, API, web, end-to-end"
 check "Playwright"       "npx --no-install playwright --version"  required "npm install"
+check "Browsers match"   "bash scripts/check-browsers.sh chromium firefox webkit 2>/dev/null && echo 'match the pinned Playwright'" required "make browsers"
 check "Gitleaks"         "gitleaks version"                       required "brew install gitleaks"
 check "Semgrep"          "semgrep --version"                      required "brew install semgrep"
 check "Trivy"            "trivy --version"                        required "brew install trivy"

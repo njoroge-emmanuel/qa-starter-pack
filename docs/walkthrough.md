@@ -43,9 +43,13 @@ make verify
 make test-pr
 ```
 
-This runs exactly what a pull request runs: lint → unit → backend → API → web smoke → accessibility → end-to-end,
-in about 5 minutes. Everything should pass, because the samples test a sample API in this repo and a public practice
-shop. Then open the report with `make report`.
+This runs exactly what the Pipeline runs on a pull request: lint → pipeline self-checks → code security → unit →
+backend → API → web smoke and accessibility → end-to-end. Everything should pass, because the samples test a sample
+API in this repo and a public practice shop. Then see every result with `make results`, and open one suite's report
+with `make report SUITE=web-pr`.
+
+> `make test-pr` includes the code security scans, so Gitleaks, Semgrep, Trivy and govulncheck must be installed
+> (`make setup` does it). A missing scanner stops the run; it is never counted as a pass.
 
 ### Step 4. Turn on the GitHub automation
 
@@ -232,6 +236,7 @@ profiles (Chrome, Firefox, Safari engine, and mobile Safari and Chrome viewports
 
 | Command | Runs |
 | --- | --- |
+| `make test-web-pr` | What a pull request runs: `@smoke` and `@a11y` together, in Chromium, as one run |
 | `make test-web-smoke` | Only `@smoke` tests, in Chromium (fast) |
 | `make test-web` | Everything except screenshots, in all 5 browser profiles |
 | `make test-a11y` | Accessibility only |
@@ -392,9 +397,29 @@ data and doesn't invent features. It's like any other test, with assertions on t
 | Bug reports | `.github/ISSUE_TEMPLATE/bug_report.yml` | A form that makes every bug report complete |
 | PR checklist | `.github/pull_request_template.md` | Reminds authors to test at the right level and review AI output |
 
-**Reports.** Every command writes to `reports/` (HTML for people, JUnit XML for tools). In CI, every job uploads
-`reports/` as an artifact: open the run in the **Actions** tab → **Artifacts**. The run's **Summary** page shows a
-table of stage results.
+**Reports.** Every suite writes its own files, so running one never erases another:
+
+| What | Where |
+| --- | --- |
+| JUnit results (every suite) | `reports/junit/<suite>.xml`, for example `go-unit.xml`, `playwright-web-pr.xml` |
+| Playwright HTML report | `reports/playwright/<suite>/` (open with `make report SUITE=<suite>`) |
+| Traces, screenshots, videos | `reports/playwright-artifacts/<suite>/` |
+| Security scan output | `reports/security/`, `reports/zap/` |
+
+**Four outcomes, not two.** Every suite ends with a table of **passed**, **failed**, **blocked** and **skipped**
+tests (`make results` shows all of them):
+
+- **failed**: the test ran and an assertion was wrong. Look at the product or the test.
+- **blocked**: the test never reached its assertion: a setup error, a missing or mismatched browser, a service that
+  was down, or a suite with no report at all. Fix the environment and rerun. Blocked always fails the run.
+- **skipped**: deliberately not run.
+
+In CI, every job uploads `reports/` as an artifact (**Actions** tab → the run → **Artifacts**), and each job's table
+appears on the run's **Summary** page.
+
+**Local equals CI.** Every workflow step that tests something calls a `make` target, so each check is defined once.
+`make test-pr` runs the same targets as the Pipeline on a pull request, and `make test-nightly` the same as Nightly
+(mobile and AI evals run there only when switched on). `make check-tooling` compares them and fails on any difference.
 
 **Run any workflow by hand.** *Actions → choose the workflow → Run workflow.* Nightly lets you pick the load profile.
 
@@ -423,7 +448,9 @@ table of stage results.
 | `command not found` right after setup | Terminal opened before setup changed PATH | Open a new Terminal window |
 | `make setup` stops at Xcode | Xcode not installed or never opened | Install from the App Store, open once, run `make setup` again |
 | `brew bundle` fails on one item | Homebrew renamed or removed a package | Run `brew update`, then `make setup`; check the Setup check workflow's latest run |
-| `make report` shows only some tests | Each Playwright command replaces the last report | Run the one stage you want to inspect, then `make report` |
+| `make report` asks for a suite | Each suite keeps its own report | `make report SUITE=web-pr` (it lists the suites you have) |
+| A suite shows **blocked** with "browsers … not installed" | The browsers don't match the pinned Playwright version | `make browsers`, then rerun |
+| `security-code` stops with "MISSING: …" | A scanner isn't installed | Install it as the message says; a missing scanner is never a pass |
 | Port 8080 already in use | A sample API is still running | `make service-stop` |
 | Web tests time out | No internet, or the target site is down | Open `BASE_URL` in a browser; rerun |
 | Visual test fails on first run | No approved screenshots yet (the first run creates them and reports a failure) | Locally: run it again, then commit the new images. In CI: run the *Update visual baselines* workflow and merge its pull request |

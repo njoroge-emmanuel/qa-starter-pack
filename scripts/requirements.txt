@@ -1,0 +1,4 @@
+# Packages for the pipeline's own helper scripts (scripts/check_parity.py and scripts/tests).
+# Installed into .venv by `make install`.
+pyyaml==6.0.3
+pytest>=9.2.0,<10

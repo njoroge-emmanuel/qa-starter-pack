@@ -12,7 +12,7 @@
     "test:web:smoke": "playwright test --project=web-chromium --grep @smoke",
     "test:e2e": "playwright test --project=e2e",
     "test:visual:update": "playwright test --project=web-chromium --grep @visual --update-snapshots",
-    "report": "playwright show-report reports/playwright",
+    "report": "playwright show-report",
     "codegen": "playwright codegen",
     "start:go": "cd services/go-tasks && go run .",
     "start:node": "tsx services/node-tasks/src/server.ts"

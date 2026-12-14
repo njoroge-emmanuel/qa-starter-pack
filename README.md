@@ -54,17 +54,20 @@ make lint                # types and lint
 make test-unit           # unit tests
 make test-backend        # backend service tests
 make test-api            # API tests
-make test-web-smoke      # quick web smoke run (Chromium)
+make test-web-pr         # what a pull request runs: smoke + accessibility, one run
 make test-web            # all five browser profiles
-make test-a11y           # accessibility checks
 make test-e2e            # end-to-end journeys
 make test-load PROFILE=smoke   # k6: smoke | load | stress | spike | soak
 make test-perf-web       # Lighthouse page-speed budgets
 make security-code       # secrets, code and dependency scans
 make security-app        # OWASP ZAP scan
 make test-ai-evals       # AI evals (needs an API key)
-npm run report           # open the Playwright HTML report
+make results             # every suite: passed, failed, blocked, skipped
+make report SUITE=web-pr # open one suite's Playwright HTML report
 ```
+
+`make test-pr` and `make test-nightly` run exactly what the GitHub workflows run; `make check-tooling` fails if
+they ever drift apart.
 
 ## The CI pipeline
 
