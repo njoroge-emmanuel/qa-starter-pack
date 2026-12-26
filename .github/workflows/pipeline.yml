@@ -53,15 +53,15 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Install security scanners
         run: |
-          go install github.com/zricethezav/gitleaks/v8@latest
-          go install golang.org/x/vuln/cmd/govulncheck@latest
+          go install "github.com/zricethezav/gitleaks/v8@v$PINNED_GITLEAKS"
+          go install "golang.org/x/vuln/cmd/govulncheck@v$PINNED_GOVULNCHECK"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-          pip install --quiet semgrep
+          pip install --quiet "semgrep==$PINNED_SEMGREP"
       - name: Install Trivy (from its signed apt repository)
         run: |
           wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
           echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update -qq && sudo apt-get install -y -qq trivy
+          sudo apt-get update -qq && sudo apt-get install -y -qq "trivy=$PINNED_TRIVY"
       - run: make security-code
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

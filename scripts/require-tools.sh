@@ -4,10 +4,11 @@
 #
 # Usage: bash scripts/require-tools.sh gitleaks semgrep trivy govulncheck
 set -uo pipefail
+. "$(dirname "$0")/tool-versions.env"
 
 hint() {
   case "$1" in
-    govulncheck) echo "go install golang.org/x/vuln/cmd/govulncheck@latest (and add \$(go env GOPATH)/bin to PATH)" ;;
+    govulncheck) echo "go install golang.org/x/vuln/cmd/govulncheck@v$PINNED_GOVULNCHECK (and add \$(go env GOPATH)/bin to PATH)" ;;
     gitleaks|semgrep|trivy|k6) echo "brew install $1" ;;
     docker) echo "brew install docker colima && colima start" ;;
     *) echo "see docs/walkthrough.md" ;;

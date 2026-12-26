@@ -114,7 +114,9 @@ jobs:
           java-version: 17
       - name: Install Maestro (from its GitHub release, no piped script)
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip
+          . scripts/tool-versions.env
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$PINNED_MAESTRO/maestro.zip"
+          echo "$PINNED_MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro-unzipped"
           mv "$RUNNER_TEMP/maestro-unzipped/maestro" "$HOME/.maestro"
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
@@ -151,7 +153,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Maestro (from its GitHub release, no piped script)
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip
+          . scripts/tool-versions.env
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$PINNED_MAESTRO/maestro.zip"
+          echo "$PINNED_MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro-unzipped"
           mv "$RUNNER_TEMP/maestro-unzipped/maestro" "$HOME/.maestro"
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"

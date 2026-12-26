@@ -19,7 +19,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SETUP_TARGETS = {"install", "browsers"}
 # Steps that may run commands directly, because they install tools or prepare files rather than test anything.
-ALLOWED_RAW = re.compile(r"^\s*(go install|pip install|wget |echo |curl |unzip |sudo |cp |\{|\}|git |gh |mv |xcrun |DEVICE=|mkdir )")
+ALLOWED_RAW = re.compile(r"^\s*(\. scripts/tool-versions\.env|go install|pip install|wget |echo |curl |unzip |sudo |cp |\{|\}|git |gh |mv |xcrun |DEVICE=|mkdir )")
 MAKE_CALL = re.compile(r"\bmake\s+((?:[a-z0-9-]+\s*)+)")
 
 
