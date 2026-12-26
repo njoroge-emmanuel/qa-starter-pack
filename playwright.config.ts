@@ -25,6 +25,9 @@ export default defineConfig({
     ['list'],
     ['html', { outputFolder: `reports/playwright/${SUITE}`, open: 'never' }],
     ['junit', { outputFile: `reports/junit/playwright-${SUITE}.xml` }],
+    // JUnit records a test that passed only on a retry as a plain pass; the JSON report keeps "flaky",
+    // and scripts/test_summary.py reads it so flaky tests get their own column.
+    ['json', { outputFile: `reports/json/playwright-${SUITE}.json` }],
   ],
   use: {
     trace: 'retain-on-failure',
