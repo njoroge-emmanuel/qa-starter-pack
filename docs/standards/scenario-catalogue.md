@@ -51,4 +51,4 @@ should still be fine.
 - Error messages that reveal whether an email has an account.
 - Sensitive data in logs, screenshots, URLs or notifications.
 
-Security checks only run on systems we own or have permission to test, never on production without the SQA Manager's go-ahead.
+Security checks only run on systems we own or have permission to test, never on production without the QA lead's go-ahead.
