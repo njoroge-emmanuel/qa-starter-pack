@@ -4,7 +4,7 @@
 import { test, expect, USER, PASSWORD } from '../web/fixtures';
 
 test.describe('Purchase journey', () => {
-  test('a customer logs in, buys a product and logs out @smoke', async ({ page, loginPage, inventoryPage, checkoutPage }) => {
+  test('a customer logs in, buys a product and logs out @smoke', async ({ loginPage, inventoryPage, checkoutPage }) => {
     await test.step('Log in', async () => {
       await loginPage.goto();
       await loginPage.login(USER, PASSWORD);
@@ -18,7 +18,7 @@ test.describe('Purchase journey', () => {
 
     await test.step('Review the cart', async () => {
       await inventoryPage.openCart();
-      await expect(page.getByText('Sauce Labs Backpack')).toBeVisible();
+      await expect(checkoutPage.cartItem('Sauce Labs Backpack')).toBeVisible();
     });
 
     await test.step('Enter delivery details', async () => {
@@ -27,7 +27,7 @@ test.describe('Purchase journey', () => {
     });
 
     await test.step('Check the order summary', async () => {
-      await expect(page.getByText(/Item total: \$29\.99/)).toBeVisible();
+      await expect(checkoutPage.itemTotal('$29.99')).toBeVisible();
     });
 
     await test.step('Place the order', async () => {
@@ -36,8 +36,7 @@ test.describe('Purchase journey', () => {
     });
 
     await test.step('Log out', async () => {
-      await page.getByRole('button', { name: 'Open Menu' }).click();
-      await page.getByTestId('logout-sidebar-link').click();
+      await inventoryPage.logout();
       await expect(loginPage.loginButton).toBeVisible();
     });
   });
