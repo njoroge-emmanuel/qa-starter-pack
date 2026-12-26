@@ -15,8 +15,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# A new push to a pull request cancels its older run, because only the latest code matters there.
+# Every merge to main keeps its own run, so if main breaks you can see which merge did it.
 concurrency:
-  group: pipeline-${{ github.ref }}
+  group: pipeline-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
