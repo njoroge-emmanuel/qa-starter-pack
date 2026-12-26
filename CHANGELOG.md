@@ -17,3 +17,4 @@ One line per merged pull request, newest first. Versions follow `docs/standards/
 
 ### Changed
 - Web: remaining inline selectors moved into Page Objects.
+- CI: every merge to `main` keeps its own pipeline run, so a broken merge is easy to find.
