@@ -44,7 +44,7 @@ that beeps only when there is a fire.
 - No passwords, tokens, keys, OTPs, private URLs or customer data in code, test files, screenshots, traces or commit messages. Use `.env` locally and GitHub secrets in CI.
 - Test accounts are test-only and have the least access the test needs.
 - Traces, videos and screenshots can capture typed passwords: keep them out of public places, and keep retention short.
-- Load and security tools only run against systems we own or have written permission to test. Production is manual, read-only and only with the SQA Manager's go-ahead.
+- Load and security tools only run against systems we own or have written permission to test. Production is manual, read-only and only with the QA lead's go-ahead.
 - Pin third-party code: GitHub Actions by commit SHA, tools by version (and checksum where downloaded).
 
 ## 5. Optimised

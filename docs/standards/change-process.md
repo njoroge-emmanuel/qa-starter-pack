@@ -18,11 +18,11 @@ mark the old one "replaced by card 14", and note who changed it and why ("less s
 
 ## The flow for a changed requirement
 
-1. **Spot it.** A spec, Figma or agreed decision changes, and the requirement is marked Outdated with a new Active one in its place (Requirements Bank).
-2. **Find the affected tests.** Search the repo for the old requirement ID; the live checks in the Test Bank list them too.
+1. **Spot it.** A spec, Figma or agreed decision changes, and the requirement is marked Outdated with a new Active one in its place (in your requirements list).
+2. **Find the affected tests.** Search the repo for the old requirement ID; your test case list should show them too.
 3. **Branch.** `test/REQ-000140-quiz-timer` from `main`. One requirement change per branch.
 4. **Change the test, don't overwrite history.**
-   - The behaviour changed: retire the old test (mark it Outdated in the Test Bank, delete or retag it in code) and add a new test with a new TC ID.
+   - The behaviour changed: retire the old test (mark it Outdated in your test case list, delete or retag it in code) and add a new test with a new TC ID.
    - The test is still right but points at the old requirement: just update the requirement ID.
 5. **Prove it.** The new test fails against the old behaviour (or a broken build) and passes against the new one.
 6. **Run the neighbours.** Run the whole area's suite, not just the changed test, so nothing else breaks quietly.
