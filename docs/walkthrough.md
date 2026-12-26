@@ -406,9 +406,10 @@ data and doesn't invent features. It's like any other test, with assertions on t
 | Traces, screenshots, videos | `reports/playwright-artifacts/<suite>/` |
 | Security scan output | `reports/security/`, `reports/zap/` |
 
-**Four outcomes, not two.** Every suite ends with a table of **passed**, **failed**, **blocked** and **skipped**
-tests (`make results` shows all of them):
+**Five outcomes, not two.** Every suite ends with a table of **passed**, **flaky**, **failed**, **blocked** and
+**skipped** tests (`make results` shows all of them):
 
+- **flaky**: the test failed, then passed on a retry. It doesn't fail the run, but find the cause.
 - **failed**: the test ran and an assertion was wrong. Look at the product or the test.
 - **blocked**: the test never reached its assertion: a setup error, a missing or mismatched browser, a service that
   was down, or a suite with no report at all. Fix the environment and rerun. Blocked always fails the run.
