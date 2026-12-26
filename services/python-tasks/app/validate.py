@@ -19,6 +19,12 @@ def validate_task(data: dict) -> dict:
     if len(title) > MAX_TITLE_LENGTH:  # len() counts characters in Python 3
         raise ValidationError("title must be 200 characters or fewer")
 
+    # Half of a character pair can't be sent as text. If it were saved, it would break the whole list.
+    try:
+        title.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValidationError("title contains invalid characters") from None
+
     # Only null and "" mean "not given". `or` would also hide 0, False, [] and {}.
     priority = data.get("priority")
     if priority is None or priority == "":

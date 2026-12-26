@@ -50,3 +50,9 @@ def test_rejects_bad_input(client, body):
 )
 def test_get_errors(client, path, status):
     assert client.get(path).status_code == status
+
+
+def test_broken_character_is_rejected_and_list_still_works(client):
+    res = client.post("/tasks", content=b'{"title": "\\ud800"}')
+    assert res.status_code == 400
+    assert client.get("/tasks").json() == []
