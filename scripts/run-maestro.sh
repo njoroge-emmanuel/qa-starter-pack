@@ -17,11 +17,12 @@ if [ -z "${APP_ID:-}" ] || [ "$APP_ID" = "com.example.app" ]; then
   exit 1
 fi
 
-mkdir -p reports
+# The report goes to reports/junit/ like every other suite, so `make results` includes mobile.
+mkdir -p reports/junit
 maestro test mobile/maestro \
   -e APP_ID="$APP_ID" \
   -e TEST_USER="${MOBILE_TEST_USER:-}" \
   -e TEST_PASSWORD="${MOBILE_TEST_PASSWORD:-}" \
   --format junit \
-  --output "reports/${NAME}.xml" \
+  --output "reports/junit/${NAME}.xml" \
   "$@"
