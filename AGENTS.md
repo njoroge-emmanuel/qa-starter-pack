@@ -35,6 +35,11 @@ static and code security → unit → backend → API → web → end-to-end →
 - **Secrets:** never write real credentials, tokens or customer data into files. Use `.env` locally and GitHub secrets in CI.
 - **Security and load tools:** only point them at the local sample service or systems the user confirms they own.
 
+## Standards
+Every test must meet `docs/standards/automation-standards.md`. Above all: prove each new or changed test can
+fail (break it on purpose, watch it go red), and never compare an empty result. Reviews follow
+`docs/standards/review-guide.md`; requirement changes follow `docs/standards/change-process.md`.
+
 ## How to work
 1. Read the requirement or test cases first (often in `docs/` or pasted by the user).
 2. List scenarios, including negative and edge cases. If the requirement is unclear, ask before writing code.

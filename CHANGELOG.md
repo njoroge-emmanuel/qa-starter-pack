@@ -1,0 +1,19 @@
+# Changelog
+
+One line per merged pull request, newest first. Versions follow `docs/standards/change-process.md`.
+
+## Unreleased
+
+### Fixed
+- Web: sort tests fail when no prices are read, or when sorting drops or changes a price, instead of passing on an empty list.
+- Web: accessibility demo mode applies only to the practice shop; any other site fails on serious issues.
+- Mobile: the background test resumes the running app instead of restarting it.
+- Reports: mobile results are written to `reports/junit/`, so `make results` includes them.
+
+### Added
+- Reports: a Flaky column. Tests that pass only on retry are listed under "Needs attention".
+- Docs: automation standards, review guide, change process, scenario catalogue and GitHub settings (`docs/standards/`).
+- PR template asks for the requirement, ticket, spec section and proof that tests can fail; CODEOWNERS.
+
+### Changed
+- Web: remaining inline selectors moved into Page Objects.
