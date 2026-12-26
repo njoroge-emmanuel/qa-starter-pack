@@ -7,6 +7,8 @@
 # ONLY scan systems you own or have written permission to test.
 set -euo pipefail
 
+. scripts/tool-versions.env
+
 TARGET="${1:-http://host.docker.internal:8080}"
 SPEC_URL="${TARGET%/}/openapi.yaml"
 
@@ -21,7 +23,7 @@ echo "Scanning ${SPEC_URL} ..."
 docker run --rm \
   --add-host=host.docker.internal:host-gateway \
   -v "$(pwd)/reports/zap:/zap/wrk:rw" \
-  ghcr.io/zaproxy/zaproxy:stable \
+  "ghcr.io/zaproxy/zaproxy:$PINNED_ZAP" \
   zap-api-scan.py -t "$SPEC_URL" -f openapi -c zap-rules.tsv -r zap-report.html -J zap-report.json -I
 
 echo "Report: reports/zap/zap-report.html"

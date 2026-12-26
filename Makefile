@@ -4,6 +4,9 @@
 
 SHELL := /bin/bash
 
+# The version of each tool that npm, pip and Go don't pin.
+include scripts/tool-versions.env
+
 GO_DIR   := services/go-tasks
 PY_DIR   := services/python-tasks
 PYTEST   := ../../.venv/bin/pytest
@@ -128,7 +131,7 @@ test-load: ## [8] k6 load test on the sample API. PROFILE=smoke|load|stress|spik
 test-perf-web: ## [8] Lighthouse page speed and quality budgets for BASE_URL
 	@. scripts/env.sh; \
 	  export CHROME_PATH="$$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"; \
-	  npx --yes @lhci/cli autorun --config=performance/lighthouse/lighthouserc.json --collect.url="$${BASE_URL:-https://www.saucedemo.com}"
+	  npx --yes @lhci/cli@$(PINNED_LHCI) autorun --config=performance/lighthouse/lighthouserc.json --collect.url="$${BASE_URL:-https://www.saucedemo.com}"
 
 # ---------------------------------------------------------------- Stage 9: application security (pen testing)
 security-app: ## [9] OWASP ZAP attack scan of the sample API (needs: colima start)
@@ -137,14 +140,14 @@ security-app: ## [9] OWASP ZAP attack scan of the sample API (needs: colima star
 
 security-mobile: ## [9] Start MobSF at http://localhost:8000 to scan an .apk/.ipa (needs: colima start)
 	@echo "Open http://localhost:8000 and drag in your .apk or .ipa. Press Ctrl+C to stop."
-	@docker run --rm -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest
+	@docker run --rm -p 8000:8000 opensecurity/mobile-security-framework-mobsf:v$(PINNED_MOBSF)
 
 # ---------------------------------------------------------------- Stage 10: AI
 test-ai-evals: ## [10] Test an AI feature's answers with promptfoo (needs an API key in .env)
 	@mkdir -p reports
 	@. scripts/env.sh; \
 	  test -n "$${ANTHROPIC_API_KEY}$${OPENAI_API_KEY}" || { echo "Add ANTHROPIC_API_KEY or OPENAI_API_KEY to .env first."; exit 1; }; \
-	  npx --yes promptfoo@latest eval -c ai/evals/promptfooconfig.yaml -o reports/ai-evals.html --no-progress-bar
+	  npx --yes promptfoo@$(PINNED_PROMPTFOO) eval -c ai/evals/promptfooconfig.yaml -o reports/ai-evals.html --no-progress-bar
 
 # ---------------------------------------------------------------- Bundles
 # These match the GitHub workflows exactly. `make check-tooling` fails if they drift apart.

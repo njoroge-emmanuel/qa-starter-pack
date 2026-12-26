@@ -37,7 +37,7 @@ check "Browsers match"   "bash scripts/check-browsers.sh chromium firefox webkit
 check "Gitleaks"         "gitleaks version"                       required "brew install gitleaks"
 check "Semgrep"          "semgrep --version"                      required "brew install semgrep"
 check "Trivy"            "trivy --version"                        required "brew install trivy"
-check "govulncheck"      "govulncheck -version | grep -i 'scanner\|govulncheck'" optional "go install golang.org/x/vuln/cmd/govulncheck@latest"
+check "govulncheck"      "govulncheck -version | grep -i 'scanner\|govulncheck'" optional "make setup"
 
 echo ""
 echo "Stage 7 - Mobile"

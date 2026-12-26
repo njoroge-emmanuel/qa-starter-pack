@@ -78,7 +78,8 @@ export JAVA_HOME
 
 # 6. Go security tool -------------------------------------------------------------------
 step "6/10 govulncheck (Go's official vulnerability checker)"
-go install golang.org/x/vuln/cmd/govulncheck@latest
+. "$REPO_ROOT/scripts/tool-versions.env"
+go install "golang.org/x/vuln/cmd/govulncheck@v$PINNED_GOVULNCHECK"
 
 # 7. Maestro -------------------------------------------------------------------------------
 step "7/10 Maestro (mobile test runner)"

@@ -21,4 +21,5 @@ One line per merged pull request, newest first. Versions follow `docs/standards/
 ### Changed
 - Web: remaining inline selectors moved into Page Objects.
 - CI: every merge to `main` keeps its own pipeline run, so a broken merge is easy to find.
+- CI: tool versions are pinned in one file, `scripts/tool-versions.env`, so a new release can't change results overnight.
 - Docs: the standards now use general terms, so any team can follow them.

@@ -359,7 +359,7 @@ This stage has two halves.
 | `ai/prompts/` | Ready prompts: review a requirement, write tests, explore the app, triage a failure, write a bug report, draft the release report |
 
 How to use it: open your AI tool in the repo folder and paste a prompt from `ai/prompts/`. For Codex and other tools,
-add the Playwright MCP server using that tool's own MCP settings (the command is `npx @playwright/mcp@latest`).
+add the Playwright MCP server using that tool's own MCP settings (the command is `npx @playwright/mcp@0.0.88`).
 
 **Always review what the AI produces and run it yourself.** It can write tests that pass for the wrong reason or misread a requirement.
 
@@ -435,6 +435,7 @@ appears on the run's **Summary** page.
 | While a feature is built | Write tests at the lowest stage that can catch the problem: unit before backend before API before UI |
 | Every pull request | `make test-pr` locally; the Pipeline must pass before merge |
 | Weekly | Merge Dependabot updates; fix or delete quarantined flaky tests |
+| Monthly | Update the versions in `scripts/tool-versions.env` and `.mcp.json`, in one pull request |
 | Before release | `docs/checklists/release-checklist.md`, an exploratory session (`docs/checklists/exploratory-session.md`), manual security checks, then `docs/templates/release-report.md` |
 | After a bug escapes | Add a test at the stage that should have caught it |
 
