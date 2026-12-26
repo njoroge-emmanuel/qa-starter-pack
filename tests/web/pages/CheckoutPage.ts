@@ -23,6 +23,14 @@ export class CheckoutPage {
     this.error = page.getByTestId('error');
   }
 
+  cartItem(name: string): Locator {
+    return this.page.getByText(name);
+  }
+
+  itemTotal(amount: string): Locator {
+    return this.page.getByText(`Item total: ${amount}`);
+  }
+
   async fillDetails(first: string, last: string, postal: string) {
     await this.firstName.fill(first);
     await this.lastName.fill(last);

@@ -19,6 +19,15 @@ export class InventoryPage {
     await this.page.getByTestId(`add-to-cart-${productSlug}`).click();
   }
 
+  async removeFromCart(productSlug: string) {
+    await this.page.getByTestId(`remove-${productSlug}`).click();
+  }
+
+  async logout() {
+    await this.page.getByRole('button', { name: 'Open Menu' }).click();
+    await this.page.getByTestId('logout-sidebar-link').click();
+  }
+
   async openCart() {
     await this.cartLink.click();
   }

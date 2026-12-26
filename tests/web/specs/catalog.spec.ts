@@ -31,13 +31,13 @@ test.describe('Product list', () => {
     expect(prices).toEqual([...prices].sort((a, b) => b - a));
   });
 
-  test('cart badge counts added items and clears when removed', async ({ page, loggedIn }) => {
+  test('cart badge counts added items and clears when removed', async ({ loggedIn }) => {
     await loggedIn.addToCart('sauce-labs-backpack');
     await loggedIn.addToCart('sauce-labs-bike-light');
     await expect(loggedIn.cartBadge).toHaveText('2');
 
-    await page.getByTestId('remove-sauce-labs-backpack').click();
-    await page.getByTestId('remove-sauce-labs-bike-light').click();
+    await loggedIn.removeFromCart('sauce-labs-backpack');
+    await loggedIn.removeFromCart('sauce-labs-bike-light');
     await expect(loggedIn.cartBadge).toHaveCount(0);
   });
 });
