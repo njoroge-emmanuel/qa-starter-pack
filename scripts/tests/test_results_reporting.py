@@ -28,7 +28,7 @@ def test_all_passed_is_a_pass(tmp_path):
     junit(tmp_path / "unit.xml", '<testcase name="a"/><testcase name="b"/>')
     res = run_summary(tmp_path, "unit")
     assert res.returncode == 0, res.stdout
-    assert "| unit | 2 | 0 | 0 | 0 | passed |" in res.stdout
+    assert "| unit | 2 | 0 | 0 | 0 | 0 | passed |" in res.stdout
 
 
 def test_errors_with_zero_failures_are_not_a_pass(tmp_path):
@@ -38,7 +38,7 @@ def test_errors_with_zero_failures_are_not_a_pass(tmp_path):
           '<testcase name="b"><error message="setup failed"/></testcase>')
     res = run_summary(tmp_path, "web")
     assert res.returncode == 1
-    assert "| web | 0 | 0 | 2 | 0 | blocked |" in res.stdout
+    assert "| web | 0 | 0 | 0 | 2 | 0 | blocked |" in res.stdout
 
 
 def test_missing_browser_reported_as_failure_is_blocked_not_failed(tmp_path):
@@ -47,7 +47,7 @@ def test_missing_browser_reported_as_failure_is_blocked_not_failed(tmp_path):
           '<testcase name="b"><failure message="expect(received).toBe(expected)"/></testcase>')
     res = run_summary(tmp_path, "web")
     assert res.returncode == 1
-    assert "| web | 0 | 1 | 1 | 0 | failed |" in res.stdout
+    assert "| web | 0 | 0 | 1 | 1 | 0 | failed |" in res.stdout
     assert "(blocked): a" in res.stdout and "(failed): b" in res.stdout
 
 
@@ -131,3 +131,28 @@ def test_malicious_report_is_refused_not_read(tmp_path):
     res = run_summary(tmp_path, "evil")
     assert res.returncode == 1
     assert "root:" not in res.stdout and "report unreadable" in res.stdout
+
+
+def playwright_json(path: Path, statuses: dict[str, str]) -> None:
+    specs = [{"title": t, "tests": [{"status": st}]} for t, st in statuses.items()]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"suites": [{"title": "catalog.spec.ts", "specs": specs, "suites": []}]}))
+
+
+def test_flaky_test_gets_its_own_column_and_is_listed(tmp_path):
+    # JUnit writes a test that failed and then passed on retry as a plain pass; the JSON report knows better.
+    junit(tmp_path / "playwright-web.xml", '<testcase name="sorts"/><testcase name="cart"/>')
+    playwright_json(tmp_path / "json" / "playwright-web.json", {"sorts": "flaky", "cart": "expected"})
+    res = subprocess.run([sys.executable, str(SCRIPTS / "test_summary.py"), "--dir", str(tmp_path),
+                          "--json-dir", str(tmp_path / "json"), "--expect", "playwright-web"],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stdout  # a warning, not a failure: quarantine it and open a ticket
+    assert "| playwright-web | 1 | 1 | 0 | 0 | 0 | passed, flaky |" in res.stdout
+    assert "(flaky): catalog.spec.ts › sorts — passed only on a retry" in res.stdout
+
+
+def test_missing_json_report_changes_nothing(tmp_path):
+    junit(tmp_path / "go-unit.xml", '<testcase name="a"/>')
+    res = run_summary(tmp_path, "go-unit")
+    assert res.returncode == 0
+    assert "| go-unit | 1 | 0 | 0 | 0 | 0 | passed |" in res.stdout
