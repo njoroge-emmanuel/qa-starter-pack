@@ -5,9 +5,12 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page, TestInfo } from '@playwright/test';
 import { test, expect } from '../fixtures';
 
-// DEMO_MODE=true (the default) tolerates the practice shop's known issues so the pipeline stays green.
-// Set DEMO_MODE=false in .env for your own app: then serious issues fail the build.
-const demoMode = (process.env.DEMO_MODE ?? 'true') === 'true';
+// Demo mode reports the practice shop's known issues without failing, because we can't fix that site.
+// It applies ONLY to the practice shop: on any other site (your own app) serious issues always fail,
+// even if DEMO_MODE was left on by mistake. DEMO_MODE=false makes the practice shop strict too.
+const PRACTICE_SHOP_HOST = 'www.saucedemo.com';
+const onPracticeShop = new URL(process.env.BASE_URL ?? `https://${PRACTICE_SHOP_HOST}`).hostname === PRACTICE_SHOP_HOST;
+const demoMode = onPracticeShop && (process.env.DEMO_MODE ?? 'true') === 'true';
 
 async function seriousViolations(page: Page, testInfo: TestInfo) {
   const results = await new AxeBuilder({ page })
