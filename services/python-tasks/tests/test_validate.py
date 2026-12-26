@@ -16,12 +16,13 @@ pytestmark = pytest.mark.unit
         ({"title": "Write tests", "priority": "high"}, {"title": "Write tests", "priority": "high"}),
         ({"title": "Write tests"}, {"title": "Write tests", "priority": "medium"}),
         ({"title": "Write tests", "priority": ""}, {"title": "Write tests", "priority": "medium"}),
+        ({"title": "Write tests", "priority": None}, {"title": "Write tests", "priority": "medium"}),
         ({"title": "Write tests", "priority": "HIGH"}, {"title": "Write tests", "priority": "high"}),
         ({"title": "  Write tests  ", "priority": "low"}, {"title": "Write tests", "priority": "low"}),
         ({"title": "a" * 200}, {"title": "a" * 200, "priority": "medium"}),
         ({"title": "é" * 200}, {"title": "é" * 200, "priority": "medium"}),
     ],
-    ids=["valid", "default priority", "empty priority", "case-insensitive", "trimmed", "at limit", "multi-byte"],
+    ids=["valid", "default priority", "empty priority", "null priority", "case-insensitive", "trimmed", "at limit", "multi-byte"],
 )
 def test_accepts_valid_input(data, expected):
     assert validate_task(data) == expected
@@ -37,8 +38,12 @@ def test_accepts_valid_input(data, expected):
         ({"title": "a" * 201}, "200 characters"),
         ({"title": "x", "priority": "urgent"}, "priority must be"),
         ({"title": "x", "priority": 3}, "priority must be"),
+        ({"title": "x", "priority": 0}, "priority must be"),
+        ({"title": "x", "priority": False}, "priority must be"),
+        ({"title": "x", "priority": []}, "priority must be"),
+        ({"title": "x", "priority": {}}, "priority must be"),
     ],
-    ids=["missing title", "empty title", "spaces only", "not text", "over limit", "unknown priority", "priority not text"],
+    ids=["missing title", "empty title", "spaces only", "not text", "over limit", "unknown priority", "priority not text", "zero priority", "false priority", "empty list priority", "empty object priority"],
 )
 def test_rejects_invalid_input(data, message):
     with pytest.raises(ValidationError, match=message):

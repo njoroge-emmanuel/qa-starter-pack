@@ -19,7 +19,10 @@ def validate_task(data: dict) -> dict:
     if len(title) > MAX_TITLE_LENGTH:  # len() counts characters in Python 3
         raise ValidationError("title must be 200 characters or fewer")
 
-    priority = data.get("priority") or "medium"
+    # Only null and "" mean "not given". `or` would also hide 0, False, [] and {}.
+    priority = data.get("priority")
+    if priority is None or priority == "":
+        priority = "medium"
     if not isinstance(priority, str) or priority.lower() not in PRIORITIES:
         raise ValidationError("priority must be one of: low, medium, high")
 
