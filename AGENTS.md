@@ -50,7 +50,7 @@ fail (break it on purpose, watch it go red), and never compare an empty result. 
 5. Before finishing, run `make lint` and the tests you touched. Say exactly what you ran and what passed.
 
 ## When asked to triage a failure
-Run `make results` first: it lists every suite as passed, failed, blocked or skipped. Then read the suite's files:
+Run `make results` first: it lists every suite as passed, flaky, failed, blocked or skipped. Then read the suite's files:
 `reports/junit/<suite>.xml`, `reports/playwright/<suite>/`, `reports/playwright-artifacts/<suite>/` (traces,
 screenshots, videos) and the Maestro output. A **blocked** test never reached its assertion: fix the environment, don't
 touch the test. Classify the failure as

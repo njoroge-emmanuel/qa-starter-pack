@@ -16,6 +16,7 @@ One line per merged pull request, newest first. Versions follow `docs/standards/
 - Reports: a Flaky column. Tests that pass only on retry are listed under "Needs attention".
 - Docs: automation standards, review guide, change process, scenario catalogue and GitHub settings (`docs/standards/`).
 - PR template asks for the requirement, ticket, spec section and proof that tests can fail; CODEOWNERS.
+- Docs: the README links to the standards and the contributing guide, and the walkthrough explains flaky results.
 
 ### Changed
 - Web: remaining inline selectors moved into Page Objects.

@@ -158,7 +158,7 @@ test-nightly: test-web test-visual test-load test-perf-web security-app ## Exact
 test-all: test-pr test-nightly ## Everything that runs on this Mac without a device or API key
 	@echo "Full local run passed."
 
-results: ## Summarise every report in reports/junit: passed, failed, blocked, skipped
+results: ## Summarise every report in reports/junit: passed, flaky, failed, blocked, skipped
 	@$(PYTHON) scripts/test_summary.py --title "All results"
 
 # ---------------------------------------------------------------- Helpers

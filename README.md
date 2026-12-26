@@ -62,7 +62,7 @@ make test-perf-web       # Lighthouse page-speed budgets
 make security-code       # secrets, code and dependency scans
 make security-app        # OWASP ZAP scan
 make test-ai-evals       # AI evals (needs an API key)
-make results             # every suite: passed, failed, blocked, skipped
+make results             # every suite: passed, flaky, failed, blocked, skipped
 make report SUITE=web-pr # open one suite's Playwright HTML report
 ```
 
@@ -101,10 +101,22 @@ requirements, exploring an app and drafting bug and release reports.
 
 New here? Start with [`docs/walkthrough.md`](docs/walkthrough.md).
 
+## Our standards
+
+A test is only useful if it fails when the product is broken. These short guides keep it that way:
+
+- [Automation standards](docs/standards/automation-standards.md): what every test must do before it is merged
+- [Review guide](docs/standards/review-guide.md): how to approve, question or block a change, calmly
+- [Change process](docs/standards/change-process.md): how to update tests when requirements change
+- [Scenario catalogue](docs/standards/scenario-catalogue.md): calls, lost signal, the back button and other things real users do
+- [GitHub settings](docs/standards/github-settings.md): the switches that protect `main`
+
+[`CHANGELOG.md`](CHANGELOG.md) lists what changed.
+
 ## Contributing
 
-Ideas, fixes and new test layers are welcome. Open an issue or a pull request;
-templates for both are included.
+Ideas, fixes and new test layers are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the steps,
+and there are templates for issues and pull requests.
 
 ## License
 
