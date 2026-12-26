@@ -21,8 +21,9 @@ pytestmark = pytest.mark.unit
         ({"title": "  Write tests  ", "priority": "low"}, {"title": "Write tests", "priority": "low"}),
         ({"title": "a" * 200}, {"title": "a" * 200, "priority": "medium"}),
         ({"title": "é" * 200}, {"title": "é" * 200, "priority": "medium"}),
+        ({"title": "Ship it 🚀"}, {"title": "Ship it 🚀", "priority": "medium"}),
     ],
-    ids=["valid", "default priority", "empty priority", "null priority", "case-insensitive", "trimmed", "at limit", "multi-byte"],
+    ids=["valid", "default priority", "empty priority", "null priority", "case-insensitive", "trimmed", "at limit", "multi-byte", "emoji"],
 )
 def test_accepts_valid_input(data, expected):
     assert validate_task(data) == expected
@@ -42,8 +43,9 @@ def test_accepts_valid_input(data, expected):
         ({"title": "x", "priority": False}, "priority must be"),
         ({"title": "x", "priority": []}, "priority must be"),
         ({"title": "x", "priority": {}}, "priority must be"),
+        ({"title": "\ud800"}, "invalid characters"),
     ],
-    ids=["missing title", "empty title", "spaces only", "not text", "over limit", "unknown priority", "priority not text", "zero priority", "false priority", "empty list priority", "empty object priority"],
+    ids=["missing title", "empty title", "spaces only", "not text", "over limit", "unknown priority", "priority not text", "zero priority", "false priority", "empty list priority", "empty object priority", "broken character"],
 )
 def test_rejects_invalid_input(data, message):
     with pytest.raises(ValidationError, match=message):

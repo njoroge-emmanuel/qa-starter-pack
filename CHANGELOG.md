@@ -10,6 +10,7 @@ One line per merged pull request, newest first. Versions follow `docs/standards/
 - Mobile: the background test resumes the running app instead of restarting it.
 - Reports: mobile results are written to `reports/junit/`, so `make results` includes them.
 - Python sample: a priority of `0`, `false`, `[]` or `{}` is now rejected instead of being saved as "medium".
+- Python sample: a title with a broken character is now rejected. Before, it crashed the service and broke the task list for everyone.
 
 ### Added
 - Reports: a Flaky column. Tests that pass only on retry are listed under "Needs attention".
