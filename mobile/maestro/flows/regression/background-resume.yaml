@@ -6,7 +6,10 @@ tags:
 ---
 - runFlow: ../smoke/02-login.yaml
 - pressKey: Home
-- launchApp            # bring it back without clearing state
+# Bring the SAME app back. Plain launchApp stops a running app and starts it again (stopApp defaults
+# to true), which would test a cold start, not a resume: https://docs.maestro.dev/reference/commands-available/launchapp
+- launchApp:
+    stopApp: false
 - assertVisible:
     id: "home_screen"
 - setOrientation: LANDSCAPE
