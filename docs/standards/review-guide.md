@@ -8,7 +8,7 @@ Approve the idea when it's sound; ask for changes only where something is wrong,
 
 Go through these in order. Stop at the first "no" that matters and ask about it.
 
-1. **Does it test the right thing?** It matches the requirement or ticket in the PR, including the negative case.
+1. **Does it test the right thing?** It matches the requirement or ticket in the PR, including the negative case, both sides of each limit and any refused status change (`test-design.md`).
 2. **Can it fail?** The author showed it going red when the product is broken. If not, try it yourself.
 3. **Can it pass by accident?** Look for empty lists, assertions inside `if`/`try`/loops, swallowed errors, wide skip or demo switches, interruptions that might not have happened.
 4. **Is it stable?** No fixed waits, own data, stable selectors, no dependence on order.

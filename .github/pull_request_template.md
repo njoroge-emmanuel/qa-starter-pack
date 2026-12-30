@@ -9,7 +9,7 @@
 - [ ] `make test-pr` passes locally
 - [ ] **I proved each new or changed test can fail:** <!-- what you broke, and that it went red -->
 - [ ] Tests are at the right level (unit → backend → API → web/E2E → mobile)
-- [ ] Negative, edge and interruption cases considered (`docs/standards/scenario-catalogue.md`)
+- [ ] Negative, edge and interruption cases considered (`docs/standards/test-design.md`, `docs/standards/scenario-catalogue.md`)
 - [ ] No fixed waits, no assertions that can be skipped, no swallowed errors
 - [ ] Each test creates and cleans up its own data
 - [ ] No secrets, tokens, private URLs or customer data in code, files or screenshots

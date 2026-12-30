@@ -42,7 +42,8 @@ fail (break it on purpose, watch it go red), and never compare an empty result. 
 
 ## How to work
 1. Read the requirement or test cases first (often in `docs/` or pasted by the user).
-2. List scenarios, including negative and edge cases. If the requirement is unclear, ask before writing code.
+2. List scenarios with `docs/standards/test-design.md`: groups, both sides of every edge, combinations, refused status
+   changes, and the gaps in the requirement. If the requirement is unclear, ask before writing code.
 3. Write the tests, then run them with the `make` targets (`make test-unit`, `make test-api`, `make test-web-pr`).
    Every check is defined once in the Makefile and CI calls the same targets: never add a test command to a
    workflow without adding it to the Makefile, and run `make check-tooling` after changing either.

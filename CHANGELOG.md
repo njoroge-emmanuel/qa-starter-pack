@@ -13,6 +13,7 @@ One line per merged pull request, newest first. Versions follow `docs/standards/
 - Python sample: a title with a broken character is now rejected. Before, it crashed the service and broke the task list for everyone.
 
 ### Added
+- Docs: test design guide (`docs/standards/test-design.md`): which cases to write, the quality bar for one case, and how to spot gaps in a requirement.
 - Reports: a Flaky column. Tests that pass only on retry are listed under "Needs attention".
 - Docs: automation standards, review guide, change process, scenario catalogue and GitHub settings (`docs/standards/`).
 - PR template asks for the requirement, ticket, spec section and proof that tests can fail; CODEOWNERS.
