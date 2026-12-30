@@ -108,6 +108,7 @@ A test is only useful if it fails when the product is broken. These short guides
 - [Automation standards](docs/standards/automation-standards.md): what every test must do before it is merged
 - [Review guide](docs/standards/review-guide.md): how to approve, question or block a change, calmly
 - [Change process](docs/standards/change-process.md): how to update tests when requirements change
+- [Test design](docs/standards/test-design.md): which cases to write: edges, combinations, refused status changes, gaps in the spec
 - [Scenario catalogue](docs/standards/scenario-catalogue.md): calls, lost signal, the back button and other things real users do
 - [GitHub settings](docs/standards/github-settings.md): the switches that protect `main`
 
